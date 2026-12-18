@@ -1,130 +1,92 @@
-# UI 视觉、交互与使用合理性审查
+# UI layout, interaction, and usability
 
-涉及前台或管理后台页面时读取。目标：验证用户在约定条件下能看懂、能操作、能正确判断结果。这里不是完整的设计评审、无障碍认证或性能测评，也不授权修改设计或代码。下面的清单是最低检查面，项目有设计规范或更高要求时按项目执行。
+Review customer and admin interfaces under the agreed conditions. Verify what users can see, understand, operate, and recover from.
 
-## 1. 确定 UI 检查范围
+## 1. Define scope
 
-1. 按[页面与文案验收](site-content.md)先对照应有页面与实际载体，保留缺失模块，再列出范围内的页面族。前台常见：首页、列表 / 搜索、详情、创作 / 提交、账号、定价 / 支付、异常页；后台常见：列表筛选、详情、编辑、审核、数据看板。按项目实际列出，不照搬固定清单。
-2. 每个页面族列出要检查的状态：有数据、空态、加载中、成功、错误、恢复、无权限（适用时）。未能触发的状态保留为缺口；不为触发异常向共用环境注入未获准的故障。
-3. 确定视口（见[测试维度](test-dimensions.md) X2），记录实际宽高和缩放。后台只支持桌面时检查合理的桌面宽度和高密度内容。
-4. 找对照依据：设计稿、Demo、项目样式约定、同类页面。没有设计稿也要检查任务能否完成、信息是否一致、有无明显的展示故障，不能以“没有设计稿”为由跳过。
-5. 共享布局可以用代表页面检查，但要写明代表了哪些页面；各页面特有的内容、表格密度、长文案和状态不能被代表。
-6. 纯接口或数据任务的 UI 层记“不适用”；用户明确排除 UI 时记录边界。
+1. Use [Site content](site-content.md) to compare expected pages with actual locations. Keep missing modules visible. List actual page families such as home, lists, search, details, creation, account, pricing, payment, errors, admin filters, editing, review, and dashboards.
+2. Identify populated, empty, loading, success, error, disabled, restricted, expanded, and overlay states where applicable.
+3. Use [Test dimensions](test-dimensions.md) X2. Record actual viewport and zoom. For desktop-only admin include dense data at supported widths.
+4. Compare designs, demos, conventions, and peer pages. Without a design, document concrete obstacles and separate preferences.
+5. Document which pages a shared layout sample represents. Verify page-specific differences individually.
+6. Use UI N/A for API-only or data-only work. Document explicit exclusions separately.
 
-结果写入报告“界面测试”表：页面族 × 角色 × 视口 × 状态。
+Record results by page family × role × viewport × state.
 
-### 1.1 枚举交互元素并建立覆盖清单
+### 1.1 Inventory interactive controls
 
-范围含 UI 时，在进度“交互元素覆盖清单”中按功能点、页面 / 区域、角色、状态及约定视口枚举；完整验收不能只挑主按钮。冒烟 / 回归按约定范围枚举，不能将局部清单称作全站清单。
+1. Inspect actual rendered pages with the authorized browser. Combine visible evidence with DOM or accessibility information where available. Include links, buttons, fields, selectors, radio groups, checkboxes, switches, tabs, menus, sorting, pagination, row actions, file and drop areas, editors, icons, and interactive cards.
+2. Check initial and scrollable regions. Within scope expand menus, dialogs, and conditional controls. Revisit roles and states as available.
+3. Observing a control grants no authorization to spend, send, delete, or publish. Opening a dialog can itself cause changes. Ask if effects are unclear. Avoid forcing unavailable roles and states.
+4. Assign stable IDs such as `EL-ORD-001`. Record accessible name, type, region, object category, conditions, and evidence. Distinguish duplicate names. Refresh temporary tool references after page changes. Describe location when no reliable selector exists.
+5. Distinguish observed from pending. Retain expected controls that were unreachable, with search boundaries. Test hidden or disabled rules without bypassing them.
+6. Deduplicate repeated rows only for verified equivalent controls and rules. State sampling rationale and ownership or state differences. Preserve distinct contexts, permissions, effects, regions, and entry points.
+7. Update the inventory after state changes. After each batch find controls without points, points without cases, and unverified conditions. Fill or explain gaps.
 
-1. **先观察后登记**：用本轮获准的浏览器工具读取实际页面，结合可用的 DOM / 可访问性树与可见画面。记录链接、按钮、输入框、选择器、单选 / 复选、开关、Tab、菜单项、分页 / 排序、行操作、上传 / 拖拽区、编辑器、交互图标 / 卡片等实际控件；仅凭标签名或源码命中不能证明元素在当前页面存在。
-2. **分状态发现**：检查首屏及可滚动区域，在授权内展开菜单、弹窗、折叠区，切换 Tab、筛选、分页、角色及数据状态，补录新出现的元素与出现条件。虚拟列表、懒加载、悬停 / 焦点入口、移动导航和支持的嵌入内容不能只凭初始快照判全部覆盖；工具或环境不可达时保留具体缺口，不绕过权限。
-3. **发现不等于执行授权**：允许观察的付费、发送、删除或发布控件可以登记，但不能为了“枚举完整”点击提交。区分打开对话框与确认动作，前一步也可能有副作用；不能确认安全时请求支持。未获准身份、数据、消费和异常状态不强行触发。
-4. **稳定识别**：为元素分配如 `EL-ORD-001` 的稳定编号，记录可访问名称 / 类型、所在区域、出现条件和观察证据；同名控件用区域 / 对象类型区分。工具返回的临时序号随页面变化重新获取，不能用作跨批次稳定编号；无可靠选择器时写可复核的定位描述，不编造选择器。
-5. **区分实见与待核实**：清单记录“已观察”或“待核实”及来源。需求 / 源码显示应有但当前未找到的控件，保留查找边界与条件；不直接说不存在，也不静默排除。禁用 / 隐藏规则本身可形成测试点，但不得绕过禁用或权限强行操作。
-6. **合理去重**：重复列表行可按同一控件类型和已核实规则登记代表实例；记录代表范围、归属 / 状态差异及抽样理由。不同权限、数据后果、状态分支、区域或入口不能仅因文案相同而合并。共享控件的不同上下文需保留映射，不能用一个页面成功代表所有调用方。
-7. **持续核对**：每次界面状态变化后更新发现范围与新增元素。每批对照清单查找没有测试点的元素、没有用例的测试点，以及未验证的重要条件；补齐或记录排除依据 / 阻塞条件。清单不是静态截图，也不是“点过哪些按钮”的流水账。
+### 1.2 Feature → control → test point → case
 
-### 1.2 功能点 → 可交互元素 → 测试点 → 测试用例
+Reuse capability IDs such as `CAP-ORD-01`. Link stable control IDs with role, page, and state. Assign point IDs such as `TP-ORD-001` to individual rules, expected effects, and sources. Link the report cases specifying data, prerequisites, steps, and proof. For backend or data-only checks explain control N/A. Count discovery, mapping, execution, and verification separately.
 
-- **功能点**：复用能力清单的编号（如 `CAP-ORD-01`），必要时在其下拆可独立判断的动作；不另建同义的功能清单。
-- **交互元素**：引用元素清单的稳定编号，保留角色、页面和状态上下文。
-- **测试点**：用如 `TP-ORD-001` 的编号标识要验证的行为 / 规则及预期依据，例如选择值、必填、条件联动、权限、反馈、数据结果或恢复。测试点定义保存在报告的四层映射表，不只写“点击按钮”。
-- **测试用例**：引用报告主用例编号，具体化前置、数据、步骤、预期与证据。一个元素可对应多个测试点，一个测试点可由多条用例覆盖；多个元素协作完成一个测试点也可以，不强行一对一。
-- **纯后端 / 数据能力**：元素列写“不适用 + 原因”，仍保留功能点 → 测试点 → 用例；缺 UI 权限或尚未找到元素不是不适用。页面内容、布局或政策正文等非交互检查同样不应为凑链路伪造元素。
-- **覆盖判定**：登记元素、建立映射、实际执行、业务验证是不同事实。执行结果只引用主用例表；任一关联确认缺陷仍按主规则判失败。缺少角色 / 状态或仅点击而未核对预期，不能判该元素相关行为全部通过。
+Example: order filtering → status selector → only paid orders shown → compare a mixed-status sample and count with the source. Add distinct tests for clearing, pagination, and export when applicable.
 
-例如订单筛选：功能 `CAP-ORD-01` → 状态选择器 `EL-ORD-001`、查询按钮 `EL-ORD-002`、清空按钮 `EL-ORD-003` → 测试点分别核对默认值、选项与参数映射、组合筛选、清空及分页联动 → 对应可判定用例。实际是否自动查询、是否重置页码，以项目契约为准。
+## 2. Review each page
 
-## 2. 每个页面的检查顺序
+1. Wait for stability. Compare initial and final states to distinguish loading from persistent defects.
+2. Inspect above the fold, middle, bottom, nested regions, and horizontal overflow.
+3. Follow the inventory and mappings. Register new controls and execute allowed checks.
+4. Inspect immediate feedback and final state.
+5. Check consistency after refresh, Back, or navigation.
+6. Save results immediately.
 
-1. 进入页面，等加载稳定；必要时比较初始与稳定状态，区分正常的骨架屏 / 占位和误导性的闪现。
-2. 看首屏 → 沿实际滚动区域看中部、底部 → 检查横向溢出。
-3. 对照交互元素清单和四层映射执行本轮用例，发现新控件补录；完整验收不只操作主按钮，受阻项记录原因。
-4. 看反馈和最终状态。
-5. 刷新、返回或跨页面，核对一致性。
-6. 立即记录该项结果。
+Inspect the images themselves. Use full-page thumbnails to locate details, then check text, icons, transparent areas, and apparently empty cards at native size. Recapture at the actual viewport if needed. Record scroll, zoom, and loading state. Keep ambiguous evidence as an observation.
 
-截图要实际查看画面；截图数量多不等于审查完成。DOM 文本可以核对名称、状态和内容，但不能证明遮挡、对齐、对比度和可读性。裁剪图只证明可见部分；只有桌面首屏不能判整页、窄屏或弹窗通过。没有视觉证据时保留视觉层缺口。
+DOM presence and identical classes cannot establish visibility. Inspect bounds, computed styles, and occlusion where available, then verify visually. Scroll lazy content into view and wait. Separate selected values, preview, and actual output. For example, inspect transparency in the output independently. For unavailable controls check loading, permission, data, overlap, and tool targeting first.
 
-视觉证据发生冲突时：
+## 3. Three review areas
 
-- 全页缩略图只用于定位区域，文字、图标、透明背景、空白卡片等细节应查看原尺寸截图或在实际视口重截该区域，并记录滚动位置、缩放和加载状态。没有清晰证据时保留观察，不以压缩预览宣称缺失或正常。
-- HTML / DOM 中存在元素只证明结构存在；相同 class 不证明实际可见。工具支持时结合元素位置、计算样式与遮挡情况，再用真实画面核对；工具缺失则列具体缺口。懒加载区域先在授权内滚动并等待，源码不能代替这一步。
-- 分开核对控件值、预览反馈和最终产物。选中“透明”不证明预览正确，导出透明不证明预览无误；若预期依据明确、实际差异及影响已证实，应归为缺陷，不因属 UI 细节一律降为建议。
+### 3.1 Visual layout
 
-控件不可用时，先核实是加载中、没权限、没数据、被遮挡，还是工具误操作；输入后检查实际值，点击后重新读取状态，不把“动作已发送”当作产品结果。
+- [ ] Consistent spacing, alignment, type hierarchy, and visual grouping.
+- [ ] Long titles, numbers, and column headings wrap or truncate with access to their full values.
+- [ ] No accidental horizontal overflow, double scrollbars, or clipping.
+- [ ] Fixed elements leave controls, content, and anchor targets visible.
+- [ ] Dialogs, dropdowns, and tooltips stack correctly and remain usable on narrow screens.
+- [ ] Media preserves aspect ratio and provides fallback.
+- [ ] Table headings, values, and fixed columns align under scrolling and dense data.
+- [ ] Stable layout after loading and readable text in supported themes.
 
-## 3. 三类检查
+### 3.2 Interaction and feedback
 
-### 3.1 视觉与布局
+- [ ] Discoverable primary actions and clear hover, focus, selection, and disabled states.
+- [ ] Immediate busy feedback, duplicate prevention, and accurate completion feedback.
+- [ ] Inline validation clears after correction.
+- [ ] Menus and dialogs open, dismiss, and manage focus correctly.
+- [ ] Filtering, clearing, paging, refreshing, and Back preserve the intended state.
+- [ ] Errors explain the cause and offer a usable retry, return, or reset.
+- [ ] Destructive actions require appropriate confirmation.
+- [ ] Main controls support keyboard operation under [Test dimensions](test-dimensions.md) X3.
 
-- [ ] 间距、对齐、字号层级一致（对照设计稿或同类页面），不凭个人偏好要求改风格。
-- [ ] 长标题、长数值、长表头换行或截断合理；截断时有查看完整内容的方式。
-- [ ] 无意外的横向溢出、无双重滚动条、内容未被裁切。
-- [ ] 固定头部 / 底部不遮挡内容和按钮；锚点跳转后目标不被遮挡。
-- [ ] 弹窗、下拉、提示的层级正确，不被其他元素覆盖；小屏下弹窗可滚动、可关闭。
-- [ ] 图片比例正确、不拉伸，缺图有占位。
-- [ ] 表格列对齐，表头与内容对应，数据多时仍可读可用。
-- [ ] 加载完成后没有明显的布局跳动。
-- [ ] 项目支持的主题（如暗色模式）下文字可读。
+### 3.3 Information and usability
 
-### 3.2 交互与反馈
+Use [Site content](site-content.md) for cross-system semantics and policies.
 
-- [ ] 主操作容易发现；悬停、焦点、禁用、选中状态清楚。
-- [ ] 点击后有即时反馈（加载、禁用），完成后有结果反馈。
-- [ ] 输入校验就地提示，修正后提示消失。
-- [ ] 菜单和弹窗正常打开关闭，Esc 可关闭，焦点位置合理。
-- [ ] 筛选、清空、分页联动正确。
-- [ ] 刷新、返回后状态合理。
-- [ ] 失败时有可理解的原因和恢复动作（重试、返回、清空筛选），且这些动作实际有效。
-- [ ] 删除、下架等破坏性操作有确认。
-- [ ] 主要控件可用键盘操作（见[测试维度](test-dimensions.md) X3）。
+- [ ] Titles, hints, empty states, and errors match the current object, tab, filter, and action.
+- [ ] Price, quota, units, and charge timing agree with actual effects.
+- [ ] Totals distinguish filtered from overall counts. Status terms and metrics remain consistent.
+- [ ] Editing again clears misleading saved indicators. Failures remain visible and recoverable.
+- [ ] Editor fields, preview, and consumer behavior agree. Verify dependencies before judging hidden fields.
+- [ ] Payment, expiry, benefits, and branding reflect actual outcomes. The next step is clear.
 
-### 3.3 信息与合理性
+Treat arbitrary filenames or branding preferences as suggestions unless a requirement or demonstrated obstacle establishes a violation.
 
-各端各模块的内容语义、政策与跨端映射按[页面与文案验收](site-content.md)执行；此处的画面核对不能替代该专项。
+## 4. Common symptoms
 
-- [ ] 标题与内容对应当前对象；切换对象、筛选或返回后，提示、选中值和数据仍属于当前操作，没有残留。
-- [ ] 空态、错误文案符合当前场景，没有误用其他页面的文案。
-- [ ] 费用、额度、单位、扣费时机的提示与实际一致；出现差异时先查计费规则和数据，不凭一次数值变化下结论。
-- [ ] 统计口径清楚：是全量还是筛选结果；“0/0”、指标归零是否误导，结合标签和实际任务判断，不直接规定统一展示方式。
-- [ ] 同一状态在不同页面叫法一致；没有重复或矛盾的指标。
-- [ ] 保存成功后再次编辑时，旧的“已保存”提示不再误导；失败原因可见且能据此恢复。提示形式沿用项目约定。
-- [ ] 编辑器或配置页的字段、预览和实际使用端一致；条件隐藏的字段先查显示条件，字段能编辑但没有生效位置时核对产品约定，不把所有隐藏都算缺陷。
-- [ ] 结果与承诺一致：支付完成不再提示未付款；有效期、品牌、商品名与当前对象一致；产物符合提示中的要求。结合当前订单 / 文件 / 状态核实，不凭成功提示判闭环通过。
-- [ ] 用户知道下一步该做什么。
+Look for clipped button text, misplaced wrapped controls, dropdowns cut off by containers, unscrollable mobile dialogs, duplicate submissions during loading, console-only errors, empty lists with impossible page counts, hidden anchors, broken images, drifting table columns, low contrast, stale tab content, and success messages for the wrong object.
 
-没有约定或具体使用障碍依据时，不把“文件名是 UUID”“缺少品牌化样式”这类偏好直接定为缺陷，可列为建议。
+## 5. Triage
 
-## 4. 常见 UI 缺陷速查
+Apply [Defect diagnosis](defect-diagnosis.md) §3. Record position, state, viewport, symptom, expected basis, user impact, and evidence. Rate actual impact. Separate symptoms from causes and suggestions. An error overlay proves its appearance alone.
 
-- 文字溢出按钮或卡片；窄屏下按钮换行错位。
-- 下拉菜单被父容器裁切。
-- 弹窗在小屏超出视口且无法滚动。
-- 加载中可以重复点击，或没有加载状态。
-- 错误只出现在控制台，页面没有提示。
-- 空列表显示“暂无数据”的同时显示分页“1/0”。
-- 吸顶头部遮挡锚点内容。
-- 图片加载失败显示破图图标。
-- 表格固定列与滚动列错位。
-- 暗色模式下文字与背景对比过低。
-- 切换 Tab 后仍显示上一个 Tab 的数据或提示。
-- 成功提示与当前操作对象不符。
+## 6. Records and completion
 
-## 5. 问题分流
-
-按[缺陷判定与定位](defect-diagnosis.md)第 3 节分为确认缺陷 / 待确认观察 / 优化建议 / 排除。UI 方面特别注意：
-
-- 每条记录位置、状态、视口、实际现象、预期依据、用户影响和证据。
-- 不能把所有体验问题统一归为“提示”，也不能为增加数量把偏好升级为缺陷。必要时向用户提出具体的规则问题，不让用户重新填写已经查明的信息。
-- 现象、原因、建议分开：框架错误浮层出现，只能证明该错误被显示，不能证明所有视觉闪现都由它导致；DOM、截图和源码只有相关性时，根因写“未核实”，列出缺少的证据与核查动作，禁止猜测。未测量不写具体延迟，未测对比度不写合规。
-
-## 6. 记录与完成条件
-
-- 在报告“界面测试”表中逐项保存：页面族与 URL、角色、实际视口、状态、三类检查结果、视觉证据、问题分流及缺口。证据按约定保存、脱敏并核对链接；只能在聊天中查看截图时，记录时间和可见现象并写明没有独立图片文件，不虚构路径。
-- UI 通过 = 该页面族约定的视觉、交互、合理性检查都已完成，且无确认缺陷。
-- 没看全区域、重要状态没测、缺少视觉证据 → 部分覆盖。
-- 交付前核对四层映射：范围内的元素都有测试点或明确排除依据，测试点都有用例或具体待补条件；未触达状态仍保留缺口，不能宣称已枚举全量。
-- 交付前按页面族回看：重点状态是否覆盖，OBS 是否已有足够依据升为缺陷或需要询问用户。
-- 汇总时分别说明功能闭环、UI 审查和未覆盖范围；功能成功不能掩盖已确认的 UI 缺陷。
+Record page family, URL, role, actual viewport, state, layout, feedback, information quality, evidence, gaps, and UI status. Passed requires all agreed areas with adequate evidence. Incomplete regions, missing visual proof, or untested key states warrant Partial after some execution. Reconcile mappings and dynamic conditions. Review observations for new evidence. Summarize workflow and UI outcomes separately.

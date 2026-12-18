@@ -1,41 +1,28 @@
-# 阶段 3：生成用例清单
+# Stage 3. Design test cases
 
-## 进入本阶段先读取
+Read [Test design](test-design.md) §§2–5 including §3.1, [Scope analysis](scope-analysis.md) §§7–8, and the [report template](../templates/test-report.md) §§0–5 including subsections. Review the introduction, all A–O and X1–X9 headings, and §§3–4 of [Test dimensions](test-dimensions.md). Read every applicable or uncertain section in full. Retain all applicable checks for full acceptance. Read all of [UI review](ui-review.md) for UI work and [SEO and performance](seo-performance.md) for full web acceptance (including private admin pages) or either specialist topic.
 
-先读[用例设计与深度](test-design.md)第 2–5 节（含 3.1）、[范围分析](scope-analysis.md)第 7–8 节，以及[报告模板](../templates/test-report.md)第 0–5 节（含子节）。读取[测试维度](test-dimensions.md)开头说明、全部 A–O / X1–X9 标题和第 3–4 节，逐项判断适用性；再完整读取所有适用类型与横切维度的检查点。无法判断适用性时读取该节核实，不能仅凭标题跳过；完整验收保留全部适用检查点。UI 范围读[UI 审查](ui-review.md)全文；网页完整验收（含私有后台）或涉及 SEO / 性能时读[SEO 与性能](seo-performance.md)全文。
+## Procedure
 
-已读且仍在当前上下文的内容可沿用；未读取、被截断或中断后已不可用的规则需要补读。读取失败记为条件缺口，不凭标题或记忆替代正文。
+1. Derive points from project rules. Use [Test dimensions](test-dimensions.md) to tag feature types A–O, keeping unmatched business capabilities by name. Add applicable X1–X9 checks for UI, responsive compatibility, accessibility, console and network, basic security, content, SEO, performance, and configuration.
+2. Follow [Test design](test-design.md) §3.1. Identify behavioral differences and select partitions, boundaries, decision tables, transitions, or other suitable methods. Map rules and risks to cases. Give each independently decidable result an ID. Split normal, exceptional, permission, and differing data outcomes. Map feature → interactive control → test point → case in the report. Reuse capability IDs. For noninteractive checks, mark the control N/A and keep the point.
+3. Specify ID, component, module, priority and rationale, role, data, state, action, expectation and basis, observation point, completion signal, permissions, and required proof for critical checks.
+4. Add project-specific risks from requirements, rules, historical defects, and changes.
+5. Initialize the case table once. Later append or update only affected entries with evidence. Preserve IDs, statuses, builds, and history. Keep statuses solely in the report. Update dimension applicability and links.
+6. Trace each requested workflow and variant to end-to-end cases. Check every applicable dimension independently. Reuse and list views cannot prove creation. Even for blocked execution record known actions, expectations, and required support. Separate unknown rules.
+   - Identify the object governed by the rule. Choose data that would expose a wrong result. Record the same object's baseline and expected delta before claiming change.
+   - Identify a plausible wrong outcome still consistent with current evidence. Add the smallest observation and criterion that distinguishes it. Reuse an existing sufficient assertion.
+   - For conditional rules, compare two conditions with different expectations, varying one factor where possible. State expected changes and invariants for each.
+7. Report design completeness, components, counts by priority, batches, and gaps. For plans go to delivery. Wait only for agreed review. Otherwise immediately capture the first executable baseline and act.
 
-## 本阶段步骤与门禁
+Smoke covers applicable smoke checks and P0 success paths. Full acceptance includes all applicable checks and supported risks. Regression covers original reproduction steps and direct impact. Preserve requested depth.
 
-1. 按[测试维度](test-dimensions.md)，对每项能力先按本项目规则形成测试点，再标注匹配的功能类型（A–O）；没有匹配类型的保留原业务名称和用例。取适用检查点，再叠加横切维度（X1–X9：UI、兼容响应式、无障碍、控制台网络、安全基础、页面与内容质量、SEO、性能、环境配置）。
-2. 按[用例设计与深度](test-design.md)第 3.1 节从行为差异推导测试点，再选择等价类、边界、决策表、状态转换等适用方法，记录规则 / 风险与用例映射；把检查点落到具体对象上写成用例：一个用例对应一个可独立判定的结果。正常、异常、权限、不同数据后果分开编号。报告中建立“功能点 → 可交互元素 → 测试点 → 测试用例”的显式映射，复用能力编号；纯后端或非交互检查注明元素不适用，不漏掉相关测试点。
-3. 每条用例写明编号、端 / 模块、优先级及理由、前置（角色 / 数据 / 状态）、操作、预期与依据、观察位置 / 完成信号、授权依赖；关键能力记录目标检查面及所需证据。
-4. 补充清单外的项目特有风险：从需求、业务规则、历史缺陷、本次变更推导，同样写成可判定用例。
-5. 首次设计时建立报告用例表；执行中返回本阶段时，只追加新用例或按证据更新受影响条目，保留已有编号、状态、版本和证据，不重新初始化整份报告。用例状态仍以报告为唯一来源，并同步“维度覆盖核对”表的适用依据与关联用例。
-6. 反查用户点名的每条主线及其方式 / 对象分支是否有端到端用例，适用维度是否有独立可判定用例；已有数据复用、列表查看不能代替新建闭环。运行受阻仍写已知步骤、预期和所需支持，未知规则另记设计缺口。
-   - 先确认规则作用于哪个对象，选一个能区分正确与错误行为的样本。要证明发生了变化，先记录同一对象的前值与预期差异；只有后值时就只报告现状。
-   - 写下当前证据允许的一种错误结果：即使眼前这一步成功，用户约定的哪条规则仍可能未满足？从本项目契约选一个能区分两者的观察点，补上具体操作和通过标准。如果已能区分，无需另设用例。
-   - 当一条规则只在某个条件下生效，选取会导致不同预期的两种条件，尽量只改变这一项。分别写出应变化的结果和按约定应保持的结果，执行后对照。
-7. 向用户简要汇报设计完整性、覆盖端、用例数（按优先级）、执行批次和缺口。仅方案按阶段 6 交付。需要实测且条件具备时，在本轮汇报后立即打开阶段 4，对首条可执行用例取基线并开始操作。用户约定先审方案时按约定等待。
+## Gate 3
 
-深度：冒烟做适用的冒烟项与 P0 正向闭环；完整验收做全部适用检查点及有依据的规则、风险展开；缺陷回归做原复现步骤 + 直接影响的流程。用户要求完整验收时不自行降为冒烟。
+- [ ] Each capability and named branch maps to cases, including normal, exceptional, and applicable permission outcomes for core features. Missing cases or criteria mean draft or partial design.
+- [ ] Each control has test points or justified exclusion. Each point has cases or specific prerequisites. Mapping alone never proves execution.
+- [ ] Assertions are independent and discriminating. Split broad page or tab claims. Use varied sort keys, multiple batch items, mixed states, and partial failures.
+- [ ] Complete dimension decisions, risk links, independent expectations, sampling rationale, and target depth.
+- [ ] Set report to In progress. Initialize only new unexecuted cases as Not run or Blocked. Preserve evidence-based early findings. Explain all build or recheck status changes.
 
-**门禁 3**：
-- [ ] 每项纳入的能力都映射到用例；核心能力有正常、异常和权限（适用时）用例。用户点名主线及实际分支没有遗漏；适用项未建用例或缺可判定预期时，方案仍为草案 / 部分设计，不称完整。
-- [ ] 范围内的交互元素都有测试点或明确排除依据，测试点关联用例或具体待补条件；枚举 / 映射完成不等于执行通过。
-- [ ] 测试点能独立判断规则是否成立，数据能区分正确与错误；没有“页面正常”“四个 Tab 正常”“按钮可见”这类笼统结论。
-- [ ] 维度覆盖核对表每行都有结论；关键规则 / 风险与用例映射完整，预期有独立依据，抽样和目标深度已说明。
-- [ ] 报告已创建且状态为“进行中”；仅新增且尚未执行的用例初始化为“未执行”或“阻塞”，不得预填通过。已有结果与证据保留；补录已经实际检查的早期发现按证据判定，不能为满足初始化要求改写为未执行。版本变化或复核导致的状态调整须记录依据。
-
-## 本阶段易遗漏项
-
-| 错误做法 | 正确做法 |
-| --- | --- |
-| 用例写成“订单页正常”“四个 Tab 正常” | 拆成可判定的操作和结果 |
-| 列表为空、排序值全相同，就判“排序正常” | 准备能区分结果的数据，否则记部分覆盖 |
-| 批量操作只选一条就判批量通过 | 测多条、混合状态和部分失败 |
-
-## 下一步
-
-核对本阶段门禁并保存产物；仅方案进入[阶段 6](stage-6-delivery.md)。需要实测时，完成或已说明缺口的独立部分进入[阶段 4](stage-4-execution.md)。前置缺失只暂停依赖项，不豁免缺口或扩张结论。
+Save records. Plans go to [stage 6](stage-6-delivery.md). Live testing proceeds to [stage 4](stage-4-execution.md) for ready cases.

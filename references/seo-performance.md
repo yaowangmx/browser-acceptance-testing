@@ -1,102 +1,93 @@
-# SEO 与网页性能验收
+# SEO and web performance
 
-网页完整验收（包括私有后台）、涉及公开内容发布的流程，或用户明确要求 SEO / 网页性能时读取；SEO 按页面公开性适用，私有页面仍需按范围验证性能。本技能不带爬虫、跑分工具或排名保证。官方资料核对日期：2026-11-08。下文是测试方法归纳；指标、支持特性或搜索规则可能变化，能联网时执行前核对对应官方链接，不能联网时注明依据日期和限制。下面的“最小检查集”是下限，项目有 SEO 规范或性能预算时按项目执行。
+Use for full web acceptance including private admin pages, publishing workflows, or explicit SEO and performance requests.
 
-## 1. 适用范围与环境
+## 1. Scope and environment
 
-- **公开页面**：做 SEO 和性能检查。**私有后台**：不要求被收录，但检查既定的访问 / 索引边界（如需登录或 noindex）；性能按实际流程验证。
-- **指定模块**：只覆盖本模块的页面及受影响的公共配置，不扩成全站扫描。
-- 从实际路由、发布记录和 sitemap 建立“应公开 / 应排除”的 URL 集合，覆盖不同页面模板、语言、参数、分页与发布状态。列明全量核对和代表抽样的集合、分母与差异；不能只用 sitemap 中已有的 URL 证明没有遗漏。
-- 分清测试域名、正式域名、预期 canonical、公开 / 登录条件。dev 环境禁止索引可以是正确的隔离，不能为测试擅自移除保护；dev 的页面、响应头、robots 和缓存结果不代表正式环境；配置指向正式域名也不等于授权访问或修改正式站。
-- 只使用当前可用且获准的页面、网络、文件与测量能力。浏览器操作使用本轮获准的浏览器工具；HTTP 读取可辅助核对原始响应，但不冒充搜索引擎的实际抓取。看不到响应头、原始 HTML 或性能数据时请求最小支持，分别保留缺口。
-- Search Console、PageSpeed Insights 等外部服务按实际授权使用；不把私有 URL、报告、页面源码或凭据为测分而上传。提交 sitemap、请求收录、修改搜索设置、部署、压测、安装独立驱动都不属于只读验收。
+- Check public pages for SEO and performance. For private pages verify intended access and indexing boundaries and measure actual workflows.
+- Restrict module checks to affected pages and shared settings. Derive public and excluded URL inventories from routes, publishing records, and sitemaps. Record expected domains, canonical targets, crawler policy, and environment. Intentional development noindex is valid.
+- Use only authorized browser, network, file, and measurement tools. HTTP reads can clarify raw responses. They cannot establish crawler behavior. Request minimal evidence for missing headers, source HTML, or measurements.
+- Use Search Console or PageSpeed Insights only within permission. Never upload private URLs, source, reports, credentials, or authentication state for scoring. Sitemap submission, indexing requests, configuration changes, deployments, load tests, and driver installation fall outside read-only acceptance.
 
-## 2. SEO 最小检查集
+## 2. Minimum SEO checks
 
-**站点级**（每个公开域名一次）：
+**Per public domain**
 
-- [ ] `/robots.txt`：状态码、最终 URL、内容是 robots 文本而不是 SPA 页面或登录页；规则不误拦关键页面和渲染资源；Sitemap 地址正确。
-- [ ] sitemap：可解析、URL 为绝对地址且属于正确环境；与应公开集合对账（多出的、缺少的）；不含草稿、登录页、错误页、已下架内容。
-- [ ] 不存在的 URL 返回 404 / 410 或既定处理，不是“200 + 错误页面”（soft 404）。
-- [ ] 协议与域名归一：http → https、www / 非 www、结尾斜杠按既定规则重定向，没有过长的重定向链。
+- [ ] Verify robots.txt response, final URL, content, user-agent rules, resources, and sitemap declarations.
+- [ ] Parse applicable sitemaps and indexes. Check absolute URLs, domain, omissions, duplicates, and exclusions.
+- [ ] Verify documented behavior for missing URLs, including 404 or 410 where appropriate.
+- [ ] Check HTTP to HTTPS and preferred host redirects for loops and unintended destinations.
 
-**页面族级**（每个公开页面族选代表页，写明代表集合）：
+**Per public page family**
 
-- [ ] HTTP 状态与最终 URL 正确；直达、站内跳转、刷新得到同一内容，有效页面不会意外变成登录页或空壳。
-- [ ] `<title>` 描述本页、不与其他页面混淆、换页后更新。
-- [ ] 已有的 meta description 与页面内容一致。
-- [ ] canonical 指向正确的规范 URL（域名、协议、路径、参数一致）。
-- [ ] robots meta / X-Robots-Tag 与预期的可索引性一致。
-- [ ] 主要内容和链接在渲染后可见；重要导航是可跟随的链接。
-- [ ] 标题层级合理，有表达页面主题的主标题。
-- [ ] 重要图片有有意义的 alt；装饰图的空 alt 不算缺失。
-- [ ] 多语言站点：hreflang 对应正确、包含自引用、互相返回（适用时）。
-- [ ] 结构化数据：已有或被要求时，语法正确、类型适用、与可见内容一致（适用时）。
+State which pages each sample represents.
 
-**发布流程级**（有后台发布功能时）：
+- [ ] Compare direct visit, internal navigation, and refresh for status, final URL, and content.
+- [ ] Check page-specific title changes, descriptions, heading hierarchy, and visible primary content.
+- [ ] Check canonical host, protocol, path, and parameters against the content.
+- [ ] Compare robots metadata and X-Robots-Tag with intended visibility.
+- [ ] Verify discoverable navigation and rendered links.
+- [ ] Inspect meaningful image alternatives and empty decorative alternatives.
+- [ ] Check applicable hreflang targets, reciprocal and self references, locale, and availability.
+- [ ] Validate existing or required structured data against type, syntax, and visible content.
 
-- [ ] 同一对象：发布 → 前台页面可访问 → 站内链接出现 → sitemap 更新；下架 → 页面按策略返回、链接与 sitemap 移除。按约定的更新时间窗口检查，不把三者各自可打开当作同步闭环。
+**Per publishing workflow**
 
-## 3. SEO 判定细则
+Follow one object through authorized publication, consumer access, internal links, and sitemap inclusion. Check withdrawal or removal under the agreed policy and propagation window.
 
-先核对文件 / 路由的实际响应，再检查页面与渲染结果。SEO 通过仅针对已约定的检查，不等于已被索引或排名会提高。[Google SEO 入门指南](https://developers.google.com/search/docs/fundamentals/seo-starter-guide)
+## 3. Interpretation
 
-| 检查组 | 判定要点 |
-| --- | --- |
-| robots.txt 与索引指令 | 按适用 user-agent 检查 Allow / Disallow 与 Sitemap 地址，验证关键页面和资源的实际匹配。逐页读取 robots meta 与 X-Robots-Tag，记录与预期可索引性的冲突。robots 管抓取，不能作为禁止收录或保护秘密的证明；被拦截抓取的页面，其 noindex 可能读不到。文件缺失的影响按实际状态和项目规则判定，不一律当故障。依据：[robots 简介](https://developers.google.com/search/docs/crawling-indexing/robots/intro)、[索引指令](https://developers.google.com/search/docs/crawling-indexing/robots-meta-tag) |
-| sitemap 与发布集合 | 读取 sitemap 或索引文件及范围内的子文件，检查格式、编码、绝对 URL、重复和缺失；核对每个 URL 的环境、最终状态、canonical 与索引意图。lastmod 如提供应对应实质更新，不要求每次请求生成新日期。priority / changefreq 不是 Google 排名控制项；大文件按官方大小 / 数量限制拆分。没有 sitemap 不自动判失败，先确认架构和约定。依据：[构建 sitemap](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap) |
-| URL 与页面状态 | 从直达链接、站内链接、刷新、路由切换核对同一目标；观察重定向链、最终 URL、HTTP 状态和实际内容。不存在或已下架的页面按既定策略返回 404 / 410、适当重定向或其他可验证的排除方案。HTTP 200 不证明已收录。依据：[HTTP 状态](https://developers.google.com/crawling/docs/troubleshooting/http-status-codes) |
-| canonical 与语言版本 | 规范 URL 与当前内容、域名、协议、路径、参数及 sitemap 一致；有重复版本时检查既定归并规则，不把所有分页或不同内容都指向首页。未配置 canonical / hreflang 本身不自动构成缺陷，结合实际的重复情况和语言策略判定。依据：[canonical](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls)、[语言版本](https://developers.google.com/search/docs/specialty/international/localized-versions) |
-| title、描述与正文 | 区分 HTML `<title>`、页面可见标题和元素的 `title` 属性。直接访问、客户端换页、刷新后不残留上一页的标题。按内容结构检查标题层级和正文，不以机械字数、关键词密度或单个标签判断排名。搜索结果中的标题和摘要可能被 Google 改写；元素 title 属性不是每张图或每个控件的必填项。依据：[标题链接](https://developers.google.com/search/docs/appearance/title-link) |
-| 图片与可发现内容 | 实际查看重要图片及其上下文，核对加载、资源可抓取、alt 有意义且不堆砌关键词；图片链接要能表达目的。检查内容与链接在真实渲染后可见；“滚动或点击后浏览器可见”不自动等于搜索引擎已发现。依据：[图片 SEO](https://developers.google.com/search/docs/appearance/google-images)、[装饰图说明](https://www.w3.org/WAI/tutorials/images/decorative/) |
-| JavaScript 与结构化数据 | 工具支持时对照原始 HTML、渲染后的 DOM 与必要资源请求，找出主体、链接、canonical、索引指令的冲突或缺失。初始 HTML 没有正文不直接等于不能索引，浏览器渲染成功也不证明 Google 渲染成功。结构化数据按对应类型的官方要求验证；不为每个项目强加标记，验证通过也不代表一定展示富结果。依据：[JavaScript SEO](https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics)、[结构化数据准则](https://developers.google.com/search/docs/appearance/structured-data/sd-policies) |
+Inspect actual responses before interpreting rendered pages. Technical checks cannot establish indexing or ranking. See [Google SEO starter guide](https://developers.google.com/search/docs/fundamentals/seo-starter-guide).
 
-每项记录：预期的抓取 / 索引策略 → 文件与响应证据 → 实际页面 → 差异与影响。
+- **Crawling and indexing**. Match Allow and Disallow to applicable agents, pages, and resources. Record conflicts with page directives. Crawling restrictions cannot protect secrets or prove exclusion. A blocked crawler may miss noindex. Assess missing files against the project and actual responses. See [robots.txt](https://developers.google.com/search/docs/crawling-indexing/robots/intro) and [indexing directives](https://developers.google.com/search/docs/crawling-indexing/robots-meta-tag).
+- **Sitemaps**. Inspect index children in scope, encoding, format, duplicates, absolute destinations, state, canonical, and indexing intent. Compare lastmod to substantive changes. Respect official size and count limits. Avoid treating priority or changefreq as ranking controls. Establish sitemap requirements first. See [sitemap guidance](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap).
+- **Routes**. Compare redirects, final status, and content on direct load, navigation, and refresh. Verify documented exclusion, removal, or redirection rules. HTTP 200 alone proves no indexing. See [HTTP status codes](https://developers.google.com/crawling/docs/troubleshooting/http-status-codes).
+- **Canonical and locale**. Compare paths, protocol, parameters, domain, and sitemap. Check consolidation of actual duplicates. Distinct content or pagination should follow project policy. Evaluate missing annotations in context. See [canonical URLs](https://developers.google.com/search/docs/crawling-indexing/consolidate-duplicate-urls) and [localized versions](https://developers.google.com/search/docs/specialty/international/localized-versions).
+- **Titles and body**. Distinguish HTML title, visible heading, and element title attributes. Check for stale titles. Avoid arbitrary lengths or keyword density. Search snippets can differ. See [title links](https://developers.google.com/search/docs/appearance/title-link).
+- **Images and discoverability**. Check loading, accessible resources, useful alternatives, context, and link purpose. Visibility after scrolling or clicking does not establish crawler discovery. See [image SEO](https://developers.google.com/search/docs/appearance/google-images) and [decorative images](https://www.w3.org/WAI/tutorials/images/decorative/).
+- **Rendering and structured data**. Compare initial HTML, rendered DOM, and key resources for content, links, canonical, and directives. Neither an empty initial body nor successful browser rendering settles crawler behavior. Validate applicable structured data without promising rich results. See [JavaScript SEO](https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics) and [structured data policies](https://developers.google.com/search/docs/appearance/structured-data/sd-policies).
 
-## 4. 实际收录与搜索展示
+Record intended policy, response evidence, rendered behavior, differences, and unresolved questions.
 
-仅在已有权限和可用数据时另行核验：记录 Search Console / URL 检查的日期、URL、Google 选择的 canonical 等实际可见信息；实时可访问性测试不等于已建立索引。观察搜索结果时注明查询词、语言 / 地区、设备和时间；`site:` 查询或一张搜索截图不能证明完整收录率、稳定排名或排名变化原因。刚发布暂未收录、没有 Search Console 权限时，保留准确的边界，不虚构结果。用户未要求效果追踪时不启动长期监控。依据：[URL 检查](https://support.google.com/webmasters/answer/9012289)、[site 查询的限制](https://developers.google.com/search/docs/monitor-debug/search-operators/all-search-site)
+## 4. Actual search presence
 
-## 5. 网页性能
+With authorized data, record inspection date, URL, indexing status, and selected canonical. Keep live accessibility separate from indexed state. For search observations record query, locale, region, device, and time. A screenshot or site query cannot establish complete coverage, stable rank, or causation. Label newly published pages and inaccessible data accurately. Avoid unrequested monitoring. See [URL inspection](https://support.google.com/webmasters/answer/9012289) and [site query limits](https://developers.google.com/search/docs/monitor-debug/search-operators/all-search-site).
 
-页面性能适用于公开前台和范围内的后台。以用户能看到内容、完成操作、拿到结果为目标，不用单个总分代替业务体验；加载、交互、视觉稳定、后台任务耗时分别记录。
+## 5. Performance
 
-### 5.1 测量条件（必须记录）
+Measure content availability, interaction, stability, and background completion separately across public and admin workflows.
 
-URL / 路由、角色、页面数据量、实际运行版本、dev 还是生产构建、设备 / 视口、工具与版本、网络与 CPU 设置、缓存冷 / 热、是否首次编译。前后版本比较要条件可比；dev 热更新、编译开销、与生产数据量的差异单独说明，不把本地结果外推为线上表现，也不自行启动 build 或服务。
+### 5.1 Measurement conditions
 
-### 5.2 最小检查集
+Record route, role, data volume, running build, development or production mode, device and viewport, tool version, network, CPU, cache, and first compilation. Compare equivalent conditions. Isolate development compilation, hot reload, and volume differences. Avoid automatic builds and production extrapolation.
 
-- [ ] 关键页面首次加载：主要内容出现的时间（可取得时记录 LCP），有无长时间白屏。
-- [ ] 关键操作响应：输入、筛选、打开弹窗、提交后多久出现反馈（可取得时记录 INP 或具体交互延迟）。
-- [ ] 视觉稳定：加载后有无内容跳动（可取得时记录 CLS）；图片、字体、异步内容也可能造成跳动。
-- [ ] 资源：超大的图片 / 脚本 / 字体、失败请求、重复请求、阻塞渲染的资源、缓存是否生效。
-- [ ] 长列表、大数据量页面的滚动和渲染是否卡顿。
-- [ ] 异步任务的完成耗时与界面输入响应分开记录。
+### 5.2 Minimum checks
 
-### 5.3 工具
+- [ ] Observe main content appearance, blank intervals, and LCP where available.
+- [ ] Measure feedback for input, filtering, dialogs, and submission including interaction latency when available.
+- [ ] Observe shifts from images, fonts, and async content. Capture CLS if supported.
+- [ ] Check large assets, failures, duplicates, blocking requests, and cache effectiveness.
+- [ ] Inspect rendering and scrolling on long lists.
+- [ ] Separate job completion from input responsiveness.
 
-按本轮目标使用已有且获准的 DevTools、Lighthouse 或 PageSpeed Insights 数据，不要求预先安装某个工具。外部测量访问不了本地或需登录的页面时保留对应限制，不上传认证状态。一次只读的重新加载也要注意当前页面是否会自动触发消费或任务。工具没有测量能力时，记录可观察的卡顿或跳动现象，请求已有报告或用户协助；不编造数值、不擅自更换测量环境、不把体感当作测量值。
+### 5.3 Tools
 
-### 5.4 指标与证据
+Use approved existing DevTools, Lighthouse, or PageSpeed Insights data. Keep inaccessible local or authenticated pages private. Check whether reload can retrigger jobs or charges. If instrumentation is unavailable, describe observed stalls or shifts and request existing measurements. Keep subjective observations qualitative.
 
-| 检查 | 判定要求 |
-| --- | --- |
-| 加载与资源 | 结合实际时间线定位主要内容呈现、TTFB / FCP / LCP（可取得时）、关键资源与失败请求；核对大图 / 字体 / 脚本、阻塞链、重复请求和缓存是否影响当前任务。源码体积或一次慢请求只是线索，根因需有对应的测量证据 |
-| 交互与稳定性 | 实际操作代表性控件，观察输入反馈、菜单与列表更新、长任务和布局跳动；记录具体交互和可测延迟。任务生成耗时与界面输入响应分开，不把轮询间隔当作准确耗时 |
-| 实验室结果 | 记录指标、工具条件、测量轮次与原始报告。单次结果标为单次；需要比较或波动明显时，在授权内同条件复测，保留每次的值以及中位数或范围，不只挑最好的一次。Lighthouse 导航测量的 TBT 不是 INP；没有交互样本或测不到 INP 时写缺失，不填 0 |
-| 真实用户结果 | 有 CrUX / PSI 或既有监测数据时，注明采样窗口、页面级还是 origin 级、设备分组和分位数。PSI 通常汇总最近 28 天且可能回退到 origin 数据，不能当作当前页面、当前版本的即时测量；没有数据不等于性能通过或失败 |
+### 5.4 Metrics and evidence
 
-诊断慢请求时，把客户端总耗时、服务处理、依赖往返与数据传输分开记录；可取得时保存调用次数、重复读取、响应体大小和各段计时。只看到大字段或长耗时不能定为“慢 SQL”，未做分段测量就保留原因未知。环境拓扑差异可以解释下一步取证方向，但“生产同区部署”不证明生产达标；dev 的真实阻断也不能因可能与环境有关而删除。
+- Inspect request timelines, TTFB, FCP, LCP, critical dependencies, resource sizes, and cache behavior. Link bottlenecks to measured effects.
+- Exercise typical controls. Record concrete interactions, feedback latency, long tasks, and shifts. Polling intervals cannot measure exact job duration.
+- Preserve lab settings, raw reports, run count, individual results, and range or median for repeated comparable measurements. Never cherry-pick. TBT from navigation is distinct from INP. Leave missing samples unknown.
+- For CrUX, PSI, or other field data record sampling window, page or origin granularity, device segment, and percentile. PSI can reflect a 28-day window and origin fallback. Avoid treating aggregates as instantaneous build measurements.
+- Separate client duration, server processing, dependency round trips, and transfer. Record counts, repeated reads, payload sizes, and timing where available. A large response alone cannot identify slow SQL. Report unknown causes and real development blockers even when topology differs.
 
-### 5.5 阈值
+### 5.5 Thresholds
 
-Core Web Vitals 目前为 LCP、INP、CLS，良好参考阈值为 **LCP ≤ 2.5 秒、INP ≤ 200 毫秒、CLS ≤ 0.1**；真实用户评价看第 75 百分位，区分移动端和桌面端。实验室的一次测量或几次平均不能宣称真实用户 p75 达标；工具因样本不足给出的评估按实际展示记录缺失项，不自行补齐。“官方参考值”“项目约定阈值”“本轮观测结果”分列记录。[Web Vitals 定义与测量](https://web.dev/articles/vitals)、[PSI 数据与限制](https://developers.google.com/speed/docs/insights/v5/about)
+Keep official reference values, project thresholds, and observations separate. Reference good values for Core Web Vitals are LCP ≤ 2.5 s, INP ≤ 200 ms, and CLS ≤ 0.1 at field p75 by mobile and desktop. Single tests or lab averages cannot establish field p75. Preserve missing data. See [Web Vitals](https://web.dev/articles/vitals) and [PSI data limits](https://developers.google.com/speed/docs/insights/v5/about).
 
-未约定项目阈值时，可以按官方参考值说明当前观测结果和改进方向；需要正式的通过 / 失败结论时，先落实测量口径与判据，不临时自定“总分必须 100”或统一的接口耗时标准。明确的功能阻塞仍按业务或 UI 缺陷记录。Core Web Vitals 是页面体验的一部分，良好的分数不保证搜索排名。[Google 页面体验说明](https://developers.google.com/search/docs/appearance/page-experience)
+Without agreed criteria report observations against reference values. Establish measurement method and criteria before formal judgment. Avoid arbitrary perfect scores or universal API limits. Record clear functional blockers independently. Scores cannot guarantee rankings. See [page experience](https://developers.google.com/search/docs/appearance/page-experience).
 
-## 6. 记录与结束核对
+## 6. Records and closeout
 
-- 复用主用例清单的编号，在报告中保存：URL / 页面族与发布状态、预期规则或阈值、环境与实际版本、执行方式、原始响应 / 截图 / 测量证据、实际值、判定与未覆盖项。SEO / 性能表是同一用例的证据明细，不另算一份分母。
-- 范围内未测的页面族、未读取的 sitemap 子文件、无法访问的索引数据、未取得的指标，都写明所需的支持条件。缺少实际测量不写“性能达标”，静态 SEO 检查通过不写“已收录”。
-- 确认缺陷、待确认观察、优化建议和环境限制分开处理。全部适用且约定的专项检查完成才能关闭对应用例；功能闭环通过不能覆盖 SEO / 性能未测，SEO / 性能结果也不能代替业务流程通过。
+Reuse case IDs. Record URL, family, publication state, environment, expectation, actual evidence, date, tool, result, and limitations. Identify untested families, unread sitemap children, inaccessible search data, and missing metrics. Separate confirmed issues, observations, suggestions, and environment limits. Pass only completed applicable checks.

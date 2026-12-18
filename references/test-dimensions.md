@@ -1,256 +1,218 @@
-# 通用测试维度与检查点
-
-阶段 3 生成用例时与[用例设计与深度](test-design.md)一起使用；检查点定义检查面，设计方法将其展开为规则、边界和状态场景。先列本项目实际存在的能力，再用 A–O 和 X1–X9 查漏。没有对应类别的业务规则同样写成可判定用例。
-
-这份清单是**下限参考，不是上限**：
-
-- 覆盖常见网站功能，照着做可以避免明显漏测。
-- 项目有清单外的风险（领域规则、特殊交互、历史高发缺陷、本次变更的特殊影响）时，按同样格式补充用例。
-- 项目已有更准确的规则或测试规范时以项目为准；检查点的“通过标准”是通用预期，与项目需求冲突时以需求为准，并在用例中注明依据。
-- 不存在的功能直接跳过，在类型层面写一次“不适用 + 依据”即可。
-
-标记说明：「冒烟」冒烟测试也要做；「必测」完整验收中该功能存在就要做；「按需」功能具备对应特性时做。格式为：**编号 名称**「标记」：操作 → 通过标准。
-
-## 1. 按功能类型的检查点
-
-### A 表单与输入
-
-- **A1 正常提交**「冒烟」：用有效值填写全部字段并提交 → 有成功反馈；刷新或在列表 / 详情回读到相同值。
-- **A2 必填为空**「必测」：逐个或分组清空必填字段后提交 → 就地提示具体字段；不写入数据；若请求已发出，后端返回明确错误。
-- **A3 格式错误**「必测」：邮箱、手机号、URL、数字、日期等填错误格式 → 提示清楚，修正后提示消失。
-- **A4 长度与数量边界**「必测」：从需求、源码或提示获取限制，测最小值、最大值、最大值 +1 → 边界内可保存且不被截断，超限被拦截；前后端限制一致。
-- **A5 数值边界**「按需」：0、负数、小数位、极大值、非数字 → 符合业务规则（如数量不能为 0、金额两位小数）。
-- **A6 特殊字符与回显安全**「必测」：使用 emoji、全角字符、引号、首尾空格、换行和无执行性的标记文本核对保存与回读。普通文本按契约显示为文本；富文本按支持的格式与过滤规则核对，允许的格式生效或不支持的标签被过滤不自动算缺陷。字符规范化、空白处理按项目规则判定。脚本或注入载荷不属于默认输入检查，需另行明确安全测试范围，且不得进行漏洞利用。
-- **A7 重复提交**「必测」：快速双击提交、提交中再次回车 → 只产生一条记录或一次扣费；提交中按钮禁用或有加载状态。
-- **A8 跨字段约束**「按需」：开始时间晚于结束时间、两次密码不一致、互斥选项 → 正确拦截并提示。
-- **A9 提交失败恢复**「必测」：触发业务校验失败（如名称重复）→ 显示可理解的原因，已填内容不丢失，修改后可重新提交。
-- **A10 取消与重开**「按需」：填写一半后取消或关闭弹窗再打开 → 按产品规则清空或保留，不残留上一个对象的数据。
-- **A11 默认值与清空**「按需」：默认值正确；清空可选字段后保存 → 回读为空，不是旧值。
-- **A12 未保存离开**「按需」：有修改时离开页面或关闭弹窗 → 按项目规则提示或保存草稿。
-- **A13 前后端校验一致**「按需」：有源码时核对前端拦截的规则后端也有校验；没有源码时不构造绕过请求，记为“未验证”。
-
-### B 列表、搜索、筛选、排序、分页
-
-- **B1 默认加载**「冒烟」：首屏条数、字段、默认排序与接口或后台一致。
-- **B2 空态**「必测」：无数据时显示空态与可用的下一步（如“去创建”），不显示错误页或误导性的“0/0”。
-- **B3 搜索**「必测」：精确、部分匹配、无结果、特殊字符、首尾空格、大小写 → 结果正确，无报错，无结果时提示清楚。
-- **B4 筛选**「必测」：单个条件、组合条件、清空 → 结果都满足条件；总数随条件变化且与实际一致。
-- **B5 排序**「必测」：每个排序键的升序和降序 → 用实际字段值核对顺序（数据要有不同值）；相等值、空值按契约处理。
-- **B6 分页**「必测」：首页、中间页、末页、切换每页条数 → 跨页无重复、无遗漏，末页条数和总页数正确。数据不足一页时先准备数据，否则记部分覆盖。
-- **B7 连续操作**「必测」：翻到后面的页再改筛选 / 排序 / 每页条数 → 页码按规则重置；切换类别再返回 → 不残留旧条件或旧数据；快速切换时旧请求结果不覆盖新选择。
-- **B8 刷新与返回**「必测」：带筛选和页码刷新，或进入详情后返回 → 状态按规则保留（常见做法是保存在 URL 中）。
-- **B9 增删后更新**「必测」：新增、删除、改状态后 → 列表与计数及时更新。
-- **B10 参数越界**「按需」：URL 中填不存在的页码或非法参数 → 友好处理，不白屏。
-- **B11 大数据量**「按需」：数据很多时加载、滚动、渲染不卡死，见[SEO 与性能](seo-performance.md)。
-
-### C 详情与展示
-
-- **C1 数据一致**「冒烟」：详情字段与列表、后台、接口响应一致。
-- **C2 缺失与极端值**「必测」：空字段、超长文本、超长无空格字符串、null → 不显示 `undefined` / `null` / `NaN`，长文本不撑破布局。
-- **C3 格式**「必测」：金额（币种、精度、千分位）、日期时间（时区、格式）、单位、百分比 → 符合业务规则，各端一致。
-- **C4 媒体**「按需」：图片、视频加载、比例、失败占位、懒加载正常。
-- **C5 不存在的对象**「必测」：访问已删除或不存在的 ID → 404 或明确提示，不白屏、不显示其他对象的数据。
-- **C6 链接**「必测」：详情中的链接和按钮跳转到正确目标。
-
-### D 登录、注册与会话
-
-- **D1 正确登录**「冒烟」：登录后身份、角色、昵称 / 头像正确，跳转到预期页面。
-- **D2 错误凭据**「必测」：错误密码、不存在的账号 → 提示不泄露账号是否存在（按项目规则），不跳转。不做暴力尝试；锁定策略只在授权时用测试账号验证。
-- **D3 未登录访问**「必测」：直接打开受保护页面的 URL → 跳转登录；登录后回到原页面（项目支持时）。
-- **D4 登出**「必测」：登出后访问受保护页面 → 要求登录；浏览器后退不显示需要登录才能看的内容；原 token 失效（可观察时）。
-- **D5 会话过期**「按需」：token 过期或被清除后操作 → 提示重新登录，不死循环跳转、不白屏。可请用户协助制造过期（如在另一处登出）。
-- **D6 多标签页**「按需」：一个标签页登出或切换账号后，另一个继续操作 → 行为合理，不串号。
-- **D7 注册**「按需」：重复账号、密码强度、验证码（用户协助）、协议勾选。
-- **D8 找回 / 重置密码**「按需」：涉及对外发送邮件或短信，未授权时记阻塞。
-- **D9 第三方登录**「按需」：授权页由用户协助完成。
-
-### E 权限与数据归属
-
-- **E1 角色可见性**「必测」：各角色看到的菜单、按钮、字段与权限矩阵一致。
-- **E2 水平越权**「必测」：用测试账号 A 打开测试账号 B 的对象 URL（只改 ID）→ 被拒绝或 404，不显示 B 的数据。只用两个授权测试账号及其各自的测试数据。
-- **E3 垂直越权**「必测」：普通用户直接访问后台页面 URL → 被拒绝。
-- **E4 隐藏不等于禁止**「必测」：被隐藏或禁用的操作，直接访问其 URL → 后端也拒绝。有源码时核对后端鉴权；没有源码时只做 URL 访问，不构造请求。
-- **E5 权限变更生效**「按需」：后台修改角色或禁用账号后 → 前台权限按规则更新。
-
-### F 文件上传、下载与导出
-
-- **F1 正常上传**「冒烟」：合法文件上传 → 进度、成功提示、预览或回显正确。
-- **F2 类型限制**「必测」：不支持的类型、改了扩展名的文件 → 被拦截并提示支持的类型。
-- **F3 大小限制**「必测」：刚好在限制内、超过限制 → 前者成功，后者提示清楚。
-- **F4 文件名**「按需」：中文、空格、特殊字符、超长文件名、同名文件 → 正常处理，不覆盖他人文件。
-- **F5 多文件与取消**「按需」：多选、拖拽、上传中取消、删除已上传 → 状态正确。
-- **F6 失败恢复**「按需」：上传失败后有提示并可重试。
-- **F7 导出内容**「必测」：实际打开下载或导出的文件，核对对象、字段、数量、金额、品牌与页面一致；文件名合理；不是旧文件或他人的文件。
-- **F8 浏览器保存窗口**「按需」：工具看不到原生保存窗口时，请用户确认保存位置或是否取消，不重复下载碰运气。
-
-### G 支付、计费、积分与额度
-
-全部受消费授权约束。未授权时，标“需授权”的检查点记阻塞，结论写明真实扣费链路未验证，其余不消费的检查照常做；用户允许沙箱、测试支付或 mock 时可以补测，标明执行方式。
-
-- **G1 价格展示**「必测」：价格、积分消耗、单位、优惠在各入口一致，并与规则一致。
-- **G2 余额不足**「必测」：额度不足时拦截并提示，不发起扣费或后端拒绝（可用零额度测试账号，或核对源码 / 接口）。
-- **G3 扣费正确**「必测」（需授权）：一次操作的扣减量等于规则；前后余额差可核对；消费记录有对应条目。
-- **G4 失败不扣费或退回**「必测」（需授权）：核实原对象业务失败终态后，按收费 / 退款规则与处理窗口核对流水和余额；查询异常或页面报错不能直接判业务失败。
-- **G5 重复操作**「必测」（需授权）：重复点击、刷新重试 → 不重复扣费、不重复建单。
-- **G6 支付结果**「按需」（需授权）：成功、失败、取消、超时 → 订单状态与权益正确。
-- **G7 权益生效**「按需」：购买后功能解锁、有效期正确，到期后行为符合规则。
-- **G8 金额由服务端决定**「按需」：观察下单请求是否由前端传最终价格；只观察记录，不篡改金额提交。
-- **G9 退款与补偿**「按需」（需授权）：单独核实实际结果；清理测试数据不等于退款成功。
-
-### H 异步任务、生成与队列
-
-- **H1 正常终态**「冒烟」（可能需消费授权）：提交 → 排队 / 处理中 → 成功，状态显示正确，产物可用。
-- **H2 产物核对**「必测」：实际打开产物，核对内容是否满足本次输入（图片看主体和背景，文件看字段），不只看格式和尺寸。
-- **H3 失败终态**「必测」：业务失败时提示可理解，费用按规则处理，可以重试。
-- **H4 在途刷新**「必测」：处理中刷新、关闭再打开、切换页面 → 仍显示原任务进度，不重复建任务、不重复扣费。
-- **H5 超时与未知**「必测」：长时间无结果时有提示；测试时按原任务 ID 查询，不重新提交。
-- **H6 取消与重试**「按需」：取消后的状态与费用正确；重试作用于正确的任务。
-- **H7 并发**「按需」：同时提交多个任务 → 结果互不串；队列或限流提示合理。
-- **H8 父子任务**「按需」：父任务完成时，子任务、回调、后续产物的终态也逐一核对。
-- **H9 查询通道异常**「按需」：进度查询失败不等于任务失败；实际发生异常时必须取证并查原任务。分别核对 HTTP / 业务码、原任务终态、产物与费用、页面提示及恢复入口，检查恢复后有无重复任务 / 扣费。故障注入需另有授权，不为覆盖本项向共享环境制造故障。
+# Test dimensions and checkpoints
+
+Use with [Test design](test-design.md) in stage 3. Start with actual capabilities. Add uncovered domain rules, unusual interactions, historical failures, and change risks. Project requirements override generic expectations. Cite the basis in each case. Mark absent types N/A once with reasons.
+
+Smoke points also apply to smoke runs. Required points apply to full acceptance when that capability exists. Conditional points apply when the feature supports the stated condition. Every action remains subject to permission.
+
+## 1. Feature checks
+
+### A Forms and inputs
+
+- **A1** (Smoke) Submit valid values. Verify feedback and identical values after refresh or reread.
+- **A2** (Required) Empty each required field or meaningful group. Expect specific inline errors, no writes, and clear server rejection if submitted.
+- **A3** (Required) Test invalid email, phone, URL, number, and date formats. Check that errors clear on correction.
+- **A4** (Required) Test known length and count minima, maxima, and one over. Reject overflow without truncating valid data. Compare client and server limits.
+- **A5** (Conditional) Check zero, negatives, precision, extreme values, and nonnumbers against business rules.
+- **A6** (Required) Use emoji, full-width characters, quotes, whitespace, line breaks, and inert markup. Verify normalization, plain-text display, and permitted rich-text formatting or filtering. Exclude executable input and exploitation.
+- **A7** (Required) Where authorized, double-click or press Enter during submission. Expect busy feedback and one record or charge.
+- **A8** (Conditional) Check reversed date ranges, mismatched confirmations, and mutually exclusive choices.
+- **A9** (Required) Trigger a business validation error such as duplicate name. Preserve input, explain failure, and allow correction.
+- **A10** (Conditional) Cancel and reopen. Respect draft rules and isolate objects.
+- **A11** (Conditional) Check defaults and clear optional fields. Reread empty values.
+- **A12** (Conditional) Leave with unsaved edits. Check warnings or draft storage.
+- **A13** (Conditional) Compare server validation in source. Without access mark Unverified and avoid bypass requests.
+
+### B Lists, search, filters, sorting, pagination
+
+- **B1** (Smoke) Compare initial count, fields, and default order with API or admin data.
+- **B2** (Required) Check empty guidance and a usable next step without misleading counts.
+- **B3** (Required) Test exact, partial, missing, special-character, padded, and case variants of search.
+- **B4** (Required) Apply single and combined filters, then clear. Verify each result and total.
+- **B5** (Required) Verify each key both ways with distinct values, ties, and nulls under the contract.
+- **B6** (Required) Check first, middle, final pages and size changes for gaps, duplicates, totals, and last-page counts. Prepare enough records or mark Partial.
+- **B7** (Required) Change filters, sort, or size on later pages. Verify resets, category returns, and stale responses during rapid switches.
+- **B8** (Required) Refresh with filters and pagination or return from details. Confirm expected state retention.
+- **B9** (Required) After create, delete, or state changes verify rows and counts update.
+- **B10** (Conditional) Check invalid pages or parameters for graceful recovery.
+- **B11** (Conditional) Observe loading, scrolling, and rendering with large existing datasets under [Performance](seo-performance.md).
+
+### C Details and display
+
+- **C1** (Smoke) Match detail fields to list, admin, and API.
+- **C2** (Required) Check missing fields, nulls, long text, and unbroken strings for layout breakage or literal undefined, null, or NaN.
+- **C3** (Required) Compare currency, precision, separators, dates, time zones, units, and percentages across surfaces.
+- **C4** (Conditional) Verify media loading, aspect ratio, fallback, and lazy loading.
+- **C5** (Required) Check missing and deleted IDs for clear responses without unrelated data.
+- **C6** (Required) Verify detail links and action destinations.
+
+### D Login, registration, sessions
+
+- **D1** (Smoke) Verify identity, role, profile, avatar, and redirect after login.
+- **D2** (Required) Use approved negative fixtures. Check safe failure messages and no redirect. Never brute force. Lockout checks require specific permission.
+- **D3** (Required) Open a protected page signed out. Check login and supported return behavior.
+- **D4** (Required) After logout check protected navigation, Back, and session invalidation where observable.
+- **D5** (Conditional) Verify expiration handling without redirect loops or blank pages. Request help if needed.
+- **D6** (Conditional) Check cross-tab logout or account changes for identity isolation.
+- **D7** (Conditional) Check registration duplicates, password requirements, user-assisted verification, and agreement controls.
+- **D8** (Conditional) Block recovery email or SMS without permission.
+- **D9** (Conditional) Let the user complete third-party authorization.
+
+### E Permissions and ownership
+
+- **E1** (Required) Compare menus, actions, and fields against each role's permissions.
+- **E2** (Required) Using only two approved test identities and their test records, verify that A cannot view B's protected record via its normal page URL.
+- **E3** (Required) Verify a regular test user cannot open restricted admin pages.
+- **E4** (Required) For hidden or disabled actions check authorized page access and inspect server authorization in source where available. Do not fabricate requests.
+- **E5** (Conditional) Check effective access after an approved role change or account disablement.
+
+### F Uploads, downloads, exports
+
+- **F1** (Smoke) Upload a valid sample. Check progress, feedback, and preview.
+- **F2** (Required) Verify rejection and guidance for unsupported types and benign extension mismatches.
+- **F3** (Required) Test at and just above the size limit.
+- **F4** (Conditional) Check multilingual, spaced, special, long, and duplicate names without overwriting others' files.
+- **F5** (Conditional) Verify multiselect, drag and drop, cancellation, and authorized removal.
+- **F6** (Conditional) Check actionable errors and safe retry after confirmed failure.
+- **F7** (Required) Open downloads. Match object, fields, counts, amounts, branding, filename, freshness, and ownership.
+- **F8** (Conditional) If the native save window is inaccessible, ask where the file was saved or whether canceled. Avoid blind retries.
+
+### G Payments, billing, credits, quotas
+
+Block unauthorized charge paths and state that live billing remains unverified. Continue free checks. Label approved simulations.
+
+- **G1** (Required) Compare prices, credits, units, and discounts across entries and rules.
+- **G2** (Required) Verify insufficient balance refusal without charging. Use approved zero-balance fixtures or inspect existing evidence.
+- **G3** (Required) With authorization, reconcile one operation's expected debit with balances and ledger.
+- **G4** (Required) With authorization, verify terminal failure on the original object before checking noncharge or refund rules and windows.
+- **G5** (Required) With authorization, verify retries, refreshes, and repeated actions cannot duplicate charges or orders.
+- **G6** (Conditional) With permission, check success, failure, cancellation, and timeout against order state and benefits.
+- **G7** (Conditional) Check entitlement unlock, validity, and expiry.
+- **G8** (Conditional) Observe where final price comes from. Never alter submitted amounts.
+- **G9** (Conditional) With permission, verify actual refund or compensation separately from data cleanup.
 
-### I 管理后台 CRUD
+### H Async jobs, generation, queues
 
-- **I1 新建**「冒烟」：后台新建 → 列表出现 → 应可见时前台可见。
-- **I2 编辑**「必测」：修改字段 → 回读正确 → 前台或使用端生效。
-- **I3 删除**「必测」：删除或软删除 → 列表消失、前台不可见；关联数据按规则处理；有二次确认。
-- **I4 批量操作**「必测」：空选、单选、多选、混合状态（可操作与不可操作混合）、部分失败 → 每个对象结果正确，整体提示与实际一致，重试只作用于应重试的对象。
-- **I5 查询筛选**「必测」：同 B 类。
-- **I6 导入**「按需」：模板下载、合法文件、错误行、重复数据 → 结果报告清楚；自动任务、费用等副作用已追踪。
-- **I7 并发编辑**「按需」：两个标签页编辑同一对象 → 后保存的是否覆盖、有无冲突提示。
-- **I8 操作日志**「按需」：关键操作有审计记录。
+- **H1** (Smoke) With necessary spending approval, verify submission, queue, processing, completion, and usable output.
+- **H2** (Required) Open the actual output and compare content to input, including subject, background, or file fields.
+- **H3** (Required) Check terminal failure messages, billing, and retry availability.
+- **H4** (Required) Refresh, reopen, and navigate during processing. Expect the same job without duplication or extra costs.
+- **H5** (Required) Check long-wait guidance. Query the original ID without resubmitting.
+- **H6** (Conditional) Check cancellation state and cost, then correct retry targeting.
+- **H7** (Conditional) Where approved, verify independent results and queue or limit feedback for multiple jobs.
+- **H8** (Conditional) Check every dependent job, callback, and output even after parent completion.
+- **H9** (Conditional) For a failed progress query capture HTTP and business codes, job outcome, output, cost, messaging, recovery, and duplicates separately. Never infer job failure or disrupt shared services.
 
-### J 审核、发布与状态流转
+### I Admin CRUD
 
-- **J1 状态转换**「必测」：按状态表测试每条允许的转换，以及关键的禁止转换。
-- **J2 各状态可见性**「必测」：草稿、待审、已发布、已下架等状态下，前台、搜索、sitemap 的可见性符合规则。
-- **J3 撤回与恢复**「必测」：撤回、下架、重新发布后各端同步。
-- **J4 驳回原因**「按需」：驳回原因能传达给提交者。
-- **J5 定时发布**「按需」：记录等待窗口，按时间查原对象。
-- **J6 锁定与解除**「按需」：锁定后禁止的操作被拒绝，解除后恢复。
-- **J7 父子对象**「按需」：父对象发布 / 下架时子对象按规则联动。
+- **I1** (Smoke) Create in admin, find in list, then check intended customer visibility.
+- **I2** (Required) Edit, reread, and check consumer behavior.
+- **I3** (Required) Check confirmation, deletion or soft deletion, visibility, and related records.
+- **I4** (Required) Test empty, single, multiple, mixed eligibility, and partial failures. Reconcile item and aggregate results. Retry eligible items only.
+- **I5** (Required) Apply B to admin queries.
+- **I6** (Conditional) Test template download and import of valid, invalid, or duplicate rows. Verify reports, jobs, and charges.
+- **I7** (Conditional) Check two-tab edit conflicts and overwrite behavior.
+- **I8** (Conditional) Verify audit entries for important actions.
 
-### K 通知与外部发送
+### J Review, publishing, transitions
 
-默认不允许真实发送。
+- **J1** (Required) Exercise each permitted and key forbidden transition in the state table.
+- **J2** (Required) Check drafts, pending, published, and withdrawn states across customer views, search, and sitemaps.
+- **J3** (Required) Verify withdrawal, removal, and republication propagate.
+- **J4** (Conditional) Check rejection reasons reach the submitter.
+- **J5** (Conditional) Record scheduled publication windows and reread by ID.
+- **J6** (Conditional) Check restrictions while locked and recovery after unlock.
+- **J7** (Conditional) Verify parent publication and withdrawal effects on children.
 
-- **K1 触发与内容**「按需」（需授权）：触发条件、收件人、内容、链接正确。
-- **K2 站内消息**「按需」：未读数、标记已读、点击跳转正确。
-- **K3 未授权时**：只核对触发入口、确认提示和发送前的校验，真实发送记阻塞。
+### K Notifications and outbound messages
 
-### L 配置与开关
+- **K1** (Conditional) Only with authorization, verify trigger, recipients, content, and links.
+- **K2** (Conditional) Check in-app unread counts, mark-read actions, and destination.
+- **K3** (Conditional) Without permission check only entry, confirmation, and pre-send validation. Mark live delivery Blocked.
 
-- **L1 生效验证**「必测」：修改配置后核对实际行为变化，不只是配置页显示新值。
-- **L2 非法配置**「按需」：非法值、空值被拦截。
-- **L3 恢复原值**「必测」：测试后恢复原配置并回读。
+### L Settings and feature flags
 
-### M 导航、路由与页面状态
+- **L1** (Required) After an approved setting change verify consumer behavior beyond the settings screen.
+- **L2** (Conditional) Check invalid and empty value rejection.
+- **L3** (Required) Restore originals and verify by rereading.
 
-- **M1 入口可达**「冒烟」：菜单、导航、页脚链接都能打开，无死链。
-- **M2 刷新**「必测」：每个页面族刷新后不白屏、不丢关键状态。
-- **M3 前进后退**「必测」：浏览器后退 / 前进后，页面与数据正确。
-- **M4 深层直达**「必测」：直接打开深层 URL（详情、带参数的列表）正常。
-- **M5 错误页**「必测」：不存在路由与不存在 / 下架对象分别验证；核对直达、刷新、最终响应、正文、语言和恢复入口，区分权限 / 空态 / 系统错误，详见[页面与文案验收](site-content.md)第 3 节。
-- **M6 页面标题**「按需」：浏览器标签标题随路由更新，不残留上一页。
-- **M7 外链**「按需」：外链打开方式合理。
-- **M8 页面与内容完整性**「必测」：依据网站业务建立应有页面 / 内容模块与实际载体对照；政策、账号、交易、支持、异常等逐项判适用，核对入口与正文，不仅遍历已有路由。细则见[页面与文案验收](site-content.md)。
+### M Navigation, routing, page state
 
-### N 多语言、地区与格式
+- **M1** (Smoke) Check menus, navigation, and footer destinations.
+- **M2** (Required) Refresh each page family and verify key state.
+- **M3** (Required) Check Back and Forward for correct page and data.
+- **M4** (Required) Open deep links including details and parameterized lists.
+- **M5** (Required) Distinguish missing routes, missing or withdrawn objects, denial, empty states, and errors. Check direct load, refresh, response, copy, language, and recovery under [Site content](site-content.md) §3.
+- **M6** (Conditional) Verify browser title changes with routes.
+- **M7** (Conditional) Check external link opening behavior.
+- **M8** (Required) Compare expected and actual pages, policies, accounts, transactions, help, and errors. Inspect entries and body under [Site content](site-content.md).
 
-- **N1 漏翻与 key 泄露**「必测」（多语言站点）：切换每种语言，查找未翻译文案和 `home.title` 这类原始 key。
-- **N2 长文案**「按需」：较长语种的文案不撑破按钮、表头、导航。
-- **N3 本地化格式**「按需」：日期、时间、时区、货币、数字分隔符随语言或地区正确变化。
-- **N4 语言保持**「按需」：切换后刷新、跳转仍保持；URL 与 hreflang 对应（见[SEO 与性能](seo-performance.md)）。
+### N Languages, regions, formatting
 
-### O 编辑器、预览与富文本
+- **N1** (Required) For every supported language check missing translations and raw keys such as `home.title`.
+- **N2** (Conditional) Check long translations in buttons, headers, and navigation.
+- **N3** (Conditional) Verify dates, time, zone, currency, and separators.
+- **N4** (Conditional) Check persistence across refresh and navigation, URL and hreflang alignment under [SEO](seo-performance.md).
 
-- **O1 端到端一致**「必测」：输入 → 即时预览 → 保存 → 回读 → 实际使用端，逐字段一致。
-- **O2 条件字段**「按需」：字段依赖开关或其他字段时，先查显示条件，再判断是否丢失。
-- **O3 再次编辑**「必测」：保存后再次编辑，旧的“已保存”提示不误导；切换对象后不残留上一个对象的内容。
-- **O4 粘贴与富文本**「按需」：粘贴带格式文本或图片，核对支持的格式、过滤规则与保存后回读；普通文本和富文本判据及安全边界同 A6。
-- **O5 撤销与草稿**「按需」：撤销 / 重做、自动保存草稿符合规则。
+### O Editors, preview, rich text
 
-## 2. 横切维度
+- **O1** (Required) Compare fields from input through preview, save, reread, and actual consumer.
+- **O2** (Conditional) Check dependencies before declaring conditional fields missing.
+- **O3** (Required) Reedit after saving. Check stale saved indicators and data isolation after switching objects.
+- **O4** (Conditional) Paste supported formatting and images. Verify filtering and reread under A6.
+- **O5** (Conditional) Check undo, redo, and draft autosave.
 
-每个纳入的页面族、业务能力与相关部署单元都要考虑以下适用维度；不适用时在报告的维度核对表中写依据。
+## 2. Cross-cutting checks
 
-### X1 UI 视觉、交互与合理性
+Consider each dimension per included page family, capability, and deployment unit. Explain N/A decisions.
 
-见[UI 审查](ui-review.md)。
+### X1 Visuals, interaction, usability
 
-### X2 兼容与响应式
+See [UI review](ui-review.md).
 
-- **视口**：优先项目定义的断点。项目没有定义时可参考：前台检查一个手机宽度（如 375×812）、一个平板宽度（如 768×1024）、一个桌面宽度（如 1440×900），并在约定中注明是助手选择的代表值；只支持桌面的后台检查常用桌面宽度（如 1280 与 1920），不要求手机适配。
-- **每个视口**：无意外的横向滚动；导航可用（如折叠菜单）；弹窗可滚动和关闭；表格可横向滚动或合理换行；可点击区域不重叠。
-- **浏览器**：使用本轮可控制且获准的浏览器。用户指定的浏览器不可用时记录缺口，不用其他浏览器的结果代替。
-- **缩放**「按需」：浏览器放大到 200% 时内容仍可读、可操作。
-- 没有设备模拟功能不等于无法检查窄屏：工具支持时调整窗口大小并核实实际视口；工具不能调整时请用户协助或记录限制，不伪造设备测试。
+### X2 Compatibility and responsiveness
 
-### X3 无障碍基础
+Use project breakpoints. Otherwise label representative samples such as 375×812, 768×1024, and 1440×900 for public pages, or 1280 and 1920 widths for desktop-only admin. At each size check unintended horizontal overflow, collapsed navigation, scrollable and dismissible dialogs, table wrapping or scrolling, and distinct targets. Check 200% zoom when relevant. Resize and confirm actual viewport if emulation is missing. Request assistance or report limits. Never claim device coverage from resizing or substitute a different browser for a required one.
 
-不是完整的合规认证。
+### X3 Basic accessibility
 
-- **键盘**：Tab 能到达主要控件且顺序合理；Enter / Space 能触发；Esc 能关闭弹窗。
-- **焦点**：焦点可见；弹窗打开时焦点进入弹窗，关闭后回到触发处。
-- **名称**：按钮、链接、图标按钮有可读名称；表单控件有关联标签；错误提示与字段关联。
-- **图片**：有意义的图片有 alt；装饰图可以用空 alt，不算缺失。
-- **颜色**：信息不只靠颜色区分；对比度在工具可测时记录数值，没测不写“合规”。
+Check logical Tab order, Enter or Space activation, Escape dismissal, visible focus, dialog entry and focus return, readable control names, labels, linked errors, meaningful alt text and valid empty decorative alt. Check cues beyond color. Record measured contrast where possible. Avoid claiming certification.
 
-### X4 控制台与网络健康
+### X4 Console and network
 
-在每个页面族加载后和每个关键操作后检查：
+After each page family loads and each key action, inspect current errors, rejected promises, hydration and key warnings, unexpected 4xx/5xx, CORS, timeouts, HTML instead of JSON, duplicates, endless polling, and missing images, fonts, or scripts. Link each to the page and action. Separate historical, extension, and third-party noise.
 
-- **控制台**：未捕获错误、Promise 拒绝、框架警告（如 hydration mismatch、列表 key 重复）。区分本项目错误与第三方脚本或浏览器扩展日志；历史日志不算本轮问题。
-- **网络**：非预期的 4xx / 5xx、CORS 错误、超时、预期 JSON 却返回 HTML、同一操作的重复请求、停不下来的轮询、资源 404（图片、字体、脚本）。
-- 每个问题关联到触发它的操作和页面。
+### X5 Non-destructive security checks
 
-### X5 安全基础（非破坏性）
+Use ordinary browsing and benign inputs only with authorized test identities and run data in development or test. Production is passive observation only. Exclude scanning, brute force, load tests, exploitation, and payment bypass. Review D3–D4, E2–E4, A6, and O4. Where visible, check session cookie attributes HttpOnly, Secure, and SameSite. Look for accidental exposure of credentials, hashes, tokens, personal data, keys, internal addresses, stack traces, database errors, SQL, paths, or versions in responses, source, logs, and URLs. Record type and location only. Privately alert the user immediately to critical unauthorized access or secret exposure. Rate Critical and omit actionable details from public records.
 
-边界：只在测试或开发环境；只用授权测试账号和本轮测试数据；只做普通浏览和普通输入。不做漏洞扫描、暴力破解、压力测试、注入利用或绕过支付。生产环境只做被动观察（如响应中是否带敏感字段）。
+### X6 Pages and cross-stack content
 
-- 未登录访问受保护页面（D3）。
-- 水平与垂直越权（E2、E3、E4）。
-- 输入回显转义（A6、O4）。
-- **敏感信息暴露**：响应、页面源码、控制台、URL 中是否出现密码或其哈希、完整 token、他人手机号 / 邮箱、内部堆栈、数据库错误、内网地址、密钥。发现密钥时只记录位置和类型，不复制正文。
-- **会话**：登出后 token 失效（D4）；Cookie 的 HttpOnly / Secure / SameSite 属性（工具可见时）。
-- **错误信息**：是否暴露 SQL、文件路径、框架版本等实现细节。
-- 高危问题（越权读写他人数据、密钥泄露、未授权访问后台）立即单独告知用户，报告中定为“严重”，不在公开渠道写可利用的细节。
+Follow [Site content](site-content.md) for policy, support, and copy across roles, states, languages, and components. Trace actions, prices, units, statuses, and errors from settings and data through display, notifications, and exports. Record exact wording, positions, evidence, and unknowns. Check typos, placeholders, branding, translations, and links. Preferences, historical years, and page presence alone cannot establish defects or legal compliance.
 
-### X6 页面与全栈内容质量
+### X7 SEO
 
-范围含网页时按[页面与文案验收](site-content.md)检查政策 / 支持等内容及各模块文案。按端、角色、状态、语言核对标签、操作后果、费用 / 单位、状态与错误提示，并追踪后台配置 / API / 数据到实际显示、通知和导出的语义一致性。记录实际原文、依据、证据与未核实项；错别字、占位符、品牌串用、漏翻和死链均需具体到位置。措辞偏好不直接判缺陷，历史年份不自动判过期，页面齐全不等于法律合规。
+For full web acceptance or SEO and performance work read [SEO and performance](seo-performance.md). Check public pages and intended access or indexing limits for private admin pages.
 
-### X7 SEO 与 X8 网页性能
+### X8 Web performance
 
-网页完整验收（含私有后台）或范围涉及 SEO / 性能时读取[SEO 与性能](seo-performance.md)。公开页面核对 SEO；私有后台核对既定访问 / 索引边界，不要求被收录，但性能按实际流程测。
+Measure actual workflows including private admin interfaces under the preceding guide.
 
-### X9 环境配置与生效
+### X9 Effective environment configuration
 
-项目级完整验收或配置相关范围读取[环境配置验收](environment-config.md)，核对实际 dev / pre / prod 等环境、部署单元、来源覆盖与回退、构建 / 运行阶段和当前生效证据。重点查 prod 误用 dev 地址、数据资源、测试模式或回调；只读核查，不以配置文件存在或 dev 跑通证明 prod 正常。
+For full projects or configuration work read [Environment configuration](environment-config.md). Trace environments, units, overrides, fallbacks, build and runtime evidence read-only. Look for development URLs, stores, modes, and callbacks in production. Require effective evidence.
 
-## 3. 深度取舍
+## 3. Depth
 
-| 深度 | 取哪些检查点 |
-| --- | --- |
-| 冒烟 | 适用类型的「冒烟」项 + P0 正向闭环；横切维度只看控制台和网络的严重错误 |
-| 完整验收 | 适用类型的「冒烟」「必测」全部，以及满足条件的「按需」；横切维度全部适用项；按设计方法展开规则 / 边界 / 状态与项目风险。专项工具及操作仍需对应条件与授权 |
-| 缺陷回归 | 原缺陷复现步骤 + 与修复直接相关的检查点 + 受影响公共组件的主要调用方的「冒烟」项 |
+- **X91** (Required)  Smoke covers applicable Smoke points, P0 success paths, and serious console or network errors.
+- **X92** (Required)  Full acceptance covers all applicable Smoke, Required, and triggered Conditional points, cross-cutting checks, and project-specific rules, boundaries, states, and risks. Specialist actions retain their permission requirements.
+- **X93** (Required)  Regression covers the original steps, checks directly affected by the fix, and Smoke points for major consumers of affected shared components.
 
-时间或预算有限时，按优先级取舍并把未做的检查点列为未覆盖，不悄悄省略。
+When constrained by time or budget prioritize explicitly and report omitted points.
 
-## 4. 维度覆盖核对
+## 4. Coverage review
 
-在报告的“维度覆盖核对”表中，为 A–O、X1–X9 每一行写明：适用 / 不适用及依据、关联用例编号、当前结果、未覆盖项。**适用但没有任何用例 = 漏测**，回到阶段 3 补充。
+Record applicability, rationale, linked IDs, result, and gaps for every A–O and X1–X9 row. Return to stage 3 for applicable dimensions lacking cases.
 
-## 5. 探索式补充
+## 5. Exploration
 
-按[用例设计与深度](test-design.md)第 6 节，对 P0 / P1 页面族安排有目标的探索，可与已设计用例交替进行；记录目标风险、起始身份 / 数据、尝试路径、发现与未探范围。不以自定时长作为完成门槛，例如：
-
-- 不按常规顺序操作（跳过中间步骤、先点后面的按钮）。
-- 快速连续切换（标签页、筛选、页码、对象）。
-- 中途离开再回来（刷新、后退、关闭标签页后重开）。
-- 使用极端数据（超长、空、特殊字符、大量记录）。
-- 两个标签页同时操作同一个对象。
-- 结合本项目业务，尝试“用户最可能误操作”的路径。
-
-发现问题时先补一个用例编号再记录，保证可复现、可统计。
+Use [Test design](test-design.md) §6 for targeted P0 and P1 exploration alongside designed cases. Record risk, starting identity and data, paths, findings, and unexplored scope. Try likely mistakes, reordered steps, rapid tab or filter changes, leaving and returning, extreme benign data, and permitted two-tab edits. Assign a case ID to each finding. Time alone cannot establish completion.

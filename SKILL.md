@@ -1,77 +1,76 @@
 ---
 name: browser-acceptance-testing
-description: 使用真实浏览器开展 Web 项目全流程验收测试、指定模块测试、增量变更验证和缺陷回归。适用于需要设计测试方案或实际验证前台、管理后台、接口与数据一致性的任务，按用例保存证据、进度和测试报告。Use for end-to-end website acceptance testing, test planning and browser regression checks.
+description: Plan and run real-browser acceptance tests for web applications. Use for end-to-end project validation, module testing, change-based testing, or defect regression across customer pages, admin consoles, APIs, and data stores. Track evidence, progress, and results per case.
 metadata:
-  author: 遥望
+  author: Yaowang
   version: "1.2.2"
 ---
 
-# Web 全流程验收测试
+# Browser acceptance testing
 
-先明确验收范围，再用真实操作和可复查的证据记录结果。默认使用简体中文，语言与报告格式遵从用户要求。
+Agree on scope, perform real actions, and record evidence that another tester can verify. Use English by default. Honor the user's language and report format.
 
-- **依赖**：实测需要当前环境可用且获准的真实浏览器控制能力，例如内置浏览器、浏览器扩展或项目已有的 Playwright。仅设计方案时无需连接浏览器。本技能不带浏览器驱动、测试框架、账号或付费额度。
-- **范围**：项目级全栈全流程（用户要求“测项目”时的默认）/ 指定模块或流程 / 增量变更 / 缺陷回归。
-- **深度**：冒烟 / 完整验收（项目级默认）/ 缺陷回归。
-- **工作方式**：仅方案 / 方案并实测 / 续测或复核，用户要求测试时默认设计并实测；明确仅要方案时交付设计，明确要求先审方案时等其确认。
-- **产出**：测试约定、测试进度、测试报告三份文件，边测边写。报告包含用例结果、缺陷证据、定位依据与修复方向、未覆盖项、消费与数据恢复记录。
+- **Requirements**. Live testing needs authorized browser control, such as a built-in browser, extension, or existing Playwright setup. Planning needs no browser. This skill supplies no drivers, framework, accounts, or credits.
+- **Scope**. Default to full-stack, end-to-end coverage for a project request. Respect explicit limits to a module, workflow, change, or defect.
+- **Depth**. Choose smoke, full acceptance (project default), or regression.
+- **Mode**. A test request includes design and execution. Deliver only a plan if requested. Wait for review when specified. Resume or recheck from saved evidence.
+- **Artifacts**. Maintain the agreement, progress log, and report throughout the run. Include results, defect evidence, diagnostic reasoning, suggested fixes, gaps, spending, and restoration.
 
-## 先确定当前阶段
+## Choose the current stage
 
-新任务从阶段 0 开始；已有测试记录先按末尾“恢复”核对，再进入未完成阶段。依次打开下表对应的阶段文件，按其中的具体步骤、必读章节和门禁执行，不凭本表摘要直接测试。发现异常随时进入阶段 5，处理后返回原步骤。
+Start new work at stage 0. For existing work, follow the recovery instructions below before entering the unfinished stage. Open the relevant guide and follow its required reading, steps, and checks. Enter stage 5 whenever an anomaly appears, then return to the interrupted step.
 
-| 阶段入口 | 现在要做什么 | 进入下一步前必须留下什么 |
+| Stage | Task | Required record |
 | --- | --- | --- |
-| [0 约定](references/stage-0-agreement.md) | 确定范围、环境、身份、消费与复核授权 | 约定及待答问题；默认项目级完整验收，用户限定模块时含必要跨端依赖 |
-| [1 环境](references/stage-1-environment.md) | 核实源码版本、服务、浏览器及辅助能力 | 各端连接证据或明确缺口；缺少浏览器能力时说明接入方式 |
-| [2 分析](references/stage-2-analysis.md) | 盘点各端、行为约定、页面、元素、配置与调用链 | 能力 / 元素清单、适用状态与权限矩阵、数据准备、业务闭环及未知规则 |
-| [3 用例](references/stage-3-cases.md) | 从行为差异展开规则、边界、异常和权限场景 | 功能 → 元素 → 测试点 → 用例映射；独立预期、数据、证据位置与适用维度 |
-| [4 执行](references/stage-4-execution.md) | 浏览器操作、同对象回读、检查后果与下一步可用性 | UI / 业务 / 数据分层结果；每条立即更新并回读报告、日志与台账；每批反查遗漏 |
-| [5 缺陷](references/stage-5-findings.md) | 区分事实与原因，分类、定级、定位、按约定复核 | 首发证据、确认 / 待确认结论、修复方向与缺口；同步关联用例和汇总 |
-| [6 交付](references/stage-6-delivery.md) | 恢复数据并核对整轮结果 | 一致的统计、报告、证据与未覆盖项；标明实测范围、待支持及恢复状态 |
+| [0 Agreement](references/stage-0-agreement.md) | Set scope, environment, identity, spending, and recheck permissions | Agreement and open questions, including cross-system dependencies of selected modules |
+| [1 Environment](references/stage-1-environment.md) | Verify source version, services, browser, and supporting tools | Connection evidence or specific gaps and setup needs for each component |
+| [2 Analysis](references/stage-2-analysis.md) | Trace behavior, pages, controls, configuration, and calls | Capability and control inventories, states, permissions, data needs, outcomes, and unknowns |
+| [3 Cases](references/stage-3-cases.md) | Derive normal, boundary, exception, and permission cases | Feature → control → test point → case, independent expectations, data, evidence locations, and dimensions |
+| [4 Execution](references/stage-4-execution.md) | Act in the browser, reread the same record, verify effects and the next step | UI, business, and data results. Save and reread each update. Check gaps after each batch. |
+| [5 Findings](references/stage-5-findings.md) | Classify, rate, diagnose, and recheck as agreed | First evidence, confirmed and pending findings, possible fixes, gaps, case links, and totals |
+| [6 Delivery](references/stage-6-delivery.md) | Restore data and reconcile the run | Consistent totals, report, evidence, actual coverage, gaps, support requests, and restoration status |
 
-## 读取与执行方式
+## Working rules
 
-- 首次只加载本入口、当前阶段文件及其要求的章节，不预读所有后续阶段。读取路径均相对技能根目录；阶段文件中的相对链接以该文件所在目录解析。
-- “必读”和满足条件的专项必须实际读取。工具支持时按标题读取完整章节及子节；输出截断就续读。工具不能按节读取时允许读该文件全文，优先保证规则完整，不为省上下文跳过要求。
-- 在进度恢复点记录当前阶段、已读文件 / 章节、尚缺必读项与下一动作；该记录只帮助定位，不能代替正文。当前上下文已无规则或出现版本变化时重读相关章节。不得为了精简要求用户重填已确认资料。
-- **实测自动推进**：每次保存、阶段汇报或答复进度问题后，从用例表选一条已授权且可执行的下一步，在当前会话直接调用工具。门禁由测试者自查，独立流程可先执行。遇到缺口先做独立项；只剩在途任务时按原对象等待并回读。只有必须由用户提供资料、亲自操作或决定新增授权时才请求具体支持，不要求用户回复“继续”。
-- 从本项目的目标、规则和实际入口发现功能，再用清单查漏。所有模型都要补上清单之外有项目依据的功能与分支，授权边界不变。遵循“行为约定 → 差异 → 用例 → 实际后果 → 缺口与下一步”，不能只查主按钮、成功提示或已存在路由。
-- 测试深度看规则、闭环与证据；不以固定时长、用例数、截图数代替。新状态、入口、规则差异、证据矛盾或薄弱通过依据都应触发补测，不以清单勾完为上限。
-- 用例定义和状态只维护在本轮报告；进度保存发现、日志、台账和恢复点。重要事件立即落盘并回读，保存失败暂停新的消费与数据变更并请求支持，不依赖最后凭记忆补报告。
-- 结束仅限：范围完成、用户要求停止、达到约定的整轮停止条件（局部额度用完只停相关消费）或时限、剩余项经请求仍无法满足。没有新 bug、一次正向成功或上下文快满均不是结束理由；只剩受阻项要明确阶段结果和支持请求。
+- Load this entry, the current stage, and required sections on demand. Resolve paths from the skill root and Markdown links relative to the containing file. Read required and applicable sections including subsections. Continue truncated output or read the whole file if section selection is unavailable. Record inaccessible rules as gaps.
+- Save the stage, sections read, missing requirements, and next action at each checkpoint. Reread rules lost from context or changed since the last run. Reuse confirmed information.
+- During execution, after saving, reporting progress, or answering a status question, select the next authorized executable case and act immediately. Check gates yourself. Continue independent work around blockers. If only pending jobs remain, wait and read their original IDs. Ask only for missing information, necessary user action, or new authorization. Never require a routine “continue”.
+- Discover behavior from goals, rules, and real entry points. Use checklists to find omissions. Trace the contract, meaningful differences, cases, actual consequences, and remaining gaps. Expand beyond listed checks when project evidence warrants it, within existing permissions.
+- Judge depth by covered rules, complete workflows, and evidence. New states, entry points, rule differences, contradictions, or weak passes require follow-up. Time, case counts, screenshots, and completed checklists cannot establish completeness.
+- Keep case definitions and statuses exclusively in this run's report. Keep discoveries, logs, ledgers, and checkpoints in progress. Save significant events immediately and verify by reading back. If saving fails, pause new spending and mutations and request support.
+- Stop only when scope is complete, the user stops the run, an agreed run-wide condition or deadline is reached, or remaining prerequisites are still unavailable after asking. A local cap stops only related spending. A quiet batch, one successful path, or a nearly full context is no reason to stop. Report partial results and required support when blocked.
 
-## 红线
+## Operating boundaries
 
-操作权限可按用户明确授权及其范围调整；证据真实、禁止编造与猜测、结论不超出证据的要求没有授权例外。
+Explicit permission can change operational scope. Evidence must always be authentic and conclusions must stay within it.
 
-1. **真实消费需明确授权**：现金、余额、积分、额度、付费生成、收费 API、支付、收费短信 / 邮件默认不触发。授权记录具体操作、环境 / 对象、单位和总上限；用户明确“不限制”时原话记录为“不设数值上限”，仍按必要性、单次成本和停止条件执行，不重复索要数字、不无限重试。不同单位分别记账，不自行换算；只说“允许少量消费”时继续追问，不自定额度。
-2. **结果未知不重试**：消费或写操作超时、回执丢失时，先按原对象 ID 查状态；查清未成功且仍有额度才重试。
-3. **不擅自改变环境**：不启动 / 重启 dev、build、preview、watch、容器服务；不切分支、不重置工作区、不提交或推送；不改业务代码；不直接写数据库；不部署。
-4. **不接触秘密**：不索要、不记录密码、令牌、验证码、完整连接串；登录、扫码、验证码由用户在页面完成。
-5. **生产环境默认只读**：不在生产环境创建、修改、删除数据或触发消费，除非用户逐项授权。
-6. **不冒充实测**：截图、源码分析、接口调用、用户口述都不能写成“真实浏览器已验证”；不编造数据、耗时、日志、文件路径。**一切基于事实，禁止猜测**：结论引用实际观察、测量、已读取源码或已核实契约；缺少证据写“未核实”及所需证据 / 下一核查动作，不猜根因、责任方、影响范围或结果。重复复现只证明现象，不自动证明根因。
-7. **恢复数据不覆盖他人**：恢复前比对“原值 / 本轮写入值 / 当前值”，冲突就暂停并记录；不清库、不删审计。
-8. **遵守工具授权**：优先使用用户指定或项目已有的浏览器工具。切换工具前核对权限、环境与身份，不绕过限制或擅自安装依赖。缺少可用工具时记录阻塞，继续独立可做的分析。
-9. **安全检查只做非破坏性观察**：只用授权测试账号和本轮测试数据，不做漏洞扫描、爆破、压测或漏洞利用。
+1. **Spending**. Never trigger cash, balance, points, quota, paid generation, metered APIs, payments, or paid messages by default. Record authorized action, environment, target, unit, and total cap. Quote any explicit waiver of a numeric cap. Still consider necessity, unit cost, and stop conditions. Never retry indefinitely. Track units separately without conversion. Clarify vague allowances such as “a little”.
+2. **Uncertain outcomes**. After a timeout or lost receipt for a write or charge, query the original object ID. Retry only after confirming failure and sufficient remaining allowance.
+3. **Environment**. Without permission, do not start or restart development, build, preview, watch, or container services, switch branches, reset workspaces, commit, push, edit application code, write directly to databases, or deploy.
+4. **Secrets**. Never request or record passwords, tokens, verification codes, or complete connection strings. Users handle login, QR scans, and verification on the page.
+5. **Production**. Stay read-only unless the user authorizes each specific mutation or charge.
+6. **Evidence**. Screenshots alone, code, API calls, and testimony cannot establish live browser execution. Never invent data, durations, logs, or paths. Cite observations, measurements, inspected code, or verified contracts. Mark unknowns “Unverified” with the evidence needed or next check. Reproduction establishes a symptom. Causes, ownership, impact, and outcomes require separate proof.
+7. **Restoration**. Compare original, test-written, and current values. Stop and record conflicts. Never wipe databases or delete audit history.
+8. **Tools**. Prefer user-specified or existing tools. Recheck permissions, environment, and identity before switching. Never bypass restrictions or install dependencies without permission. Continue independent analysis if browser work is blocked.
+9. **Security**. Limit checks to non-destructive observations with authorized test accounts and run-specific data. No vulnerability scanning, brute force, load testing, or exploitation.
 
-## 状态定义（全技能唯一口径）
+## Canonical case statuses
 
-| 状态 | 使用条件 | 不能用于 |
+| Status | Use when | Exclusions |
 | --- | --- | --- |
-| 通过 | 所有适用检查已完成，证据充分，无关联的确认缺陷 | 只做了正向、只看了页面、缺少证据 |
-| 失败 | 有已确认缺陷违反通过标准 | 尚待确认的观察 |
-| 部分覆盖 | 已执行一部分场景或层次，或证据不全 | — |
-| 阻塞 | 前置条件不具备：缺账号、权限、数据、工具或授权 | — |
-| 未执行 | 尚未开始 | — |
-| 不适用 | 职责上不涉及，如纯接口用例的 UI 层 | 缺权限、缺工具、缺数据（这些属于阻塞） |
+| Passed | Every applicable check has sufficient evidence and no related confirmed defect | Happy path alone, page inspection alone, or missing evidence |
+| Failed | A confirmed defect violates acceptance criteria | Unconfirmed observations |
+| Partial | Some scenarios or layers ran, or evidence is incomplete | — |
+| Blocked | A required account, permission, data set, tool, or authorization is missing | — |
+| Not run | Execution has yet to start | — |
+| N/A | The layer has no role, e.g. UI for an API-only case | Missing access, tools, or data |
 
-总体状态按顺序判定：任一适用层失败 → 失败；全部适用层通过 → 通过；有层已执行但未全部通过 → 部分覆盖；因前置缺失无法执行 → 阻塞；否则 → 未执行。用户明确排除的项目不进用例表，写在排除项中。
+Evaluate applicable layers in order. Any failure means Failed. All passing means Passed. Some execution without complete success means Partial. Missing prerequisites preventing execution mean Blocked. Otherwise use Not run. Record explicit exclusions separately from cases.
 
-## 中断恢复与版本变化
+## Recovery and version changes
 
-先读取当前约定、进度“恢复点”及本轮报告的状态 / 总结、当前和待办用例、关联缺陷与证据；核对环境、运行版本、身份、未知操作、剩余额度和待恢复数据。再打开当前阶段文件，补读所需规则；不要凭聊天摘要重做操作。
+Read the agreement, progress checkpoint, report status and summary, active and pending cases, associated findings, and evidence. Recheck environment, running build, identity, uncertain operations, allowance, and outstanding restoration. Reopen the current guide and required sections. Never replay actions from a chat summary.
 
-报告较大时按编号、章节分批读取，不能只看摘要就判任务成功。找不到关联、记录冲突或无法确定影响范围时扩大读取；收尾必须核对本轮完整用例与汇总。恢复记录不能豁免专项检查。
+Read large reports by ID and section. Expand when links are missing, records conflict, or impact is unclear. Reconcile all cases and totals at closeout. Recovery never waives specialist checks.
 
-运行版本变化时按[浏览器执行](references/browser-testing.md)第 11 节重评旧结果，不自动沿用通过或关闭缺陷。不要求多代理；协作边界见[阶段 4](references/stage-4-execution.md)。来源追溯或发布审查时读取[第三方来源与许可](references/third-party-notices.md)，上游工具与授权不随参考内容引入。
+For build changes, reassess earlier results under [Browser execution](references/browser-testing.md) §11 before carrying passes forward or closing defects. Collaboration is optional and follows [Stage 4](references/stage-4-execution.md). For provenance or release reviews, see [Third-party notices](references/third-party-notices.md). References confer no tools or permissions.

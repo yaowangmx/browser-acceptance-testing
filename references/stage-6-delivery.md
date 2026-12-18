@@ -1,41 +1,24 @@
-# 阶段 6：恢复数据、核对并交付
+# Stage 6. Restore, reconcile, and deliver
 
-## 进入本阶段先读取
+Read [Scope analysis](scope-analysis.md) §9, [Test design](test-design.md) §7, and [Report](../templates/test-report.md) §§14–16. If test data changed, read [Browser execution](browser-testing.md) §9. Reconcile the whole run in batches if needed.
 
-先读[范围分析](scope-analysis.md)第 9 节、[用例设计与深度](test-design.md)第 7 节及[报告模板](../templates/test-report.md)第 14–16 节；实际发生测试数据变更时另读[浏览器执行](browser-testing.md)第 9 节。核对本轮全部用例与汇总，可分批读取，不能只核对最后一批；仅方案核对设计与待执行条件，不要求实测证据。
+## Plans only
 
-已读且仍在当前上下文的内容可沿用；未读取、被截断或中断后已不可用的规则需要补读。读取失败记为条件缺口，不凭标题或记忆替代正文。
+Check scope, workflows, variants, sources, independently decidable cases, prerequisites, and design gaps. State design completeness. Mark incomplete designs as drafts, fill known gaps, and ask specific questions with their impact. Skip business restoration and live completion criteria. Never mark planned cases Passed.
 
-## 本阶段步骤与门禁
+## Live runs
 
-仅方案时：核对范围、主线与分支、规则依据、可判定用例、执行前置和设计缺口；交付方案完整性结论，不运行步骤 1 的业务恢复、不将计划用例写成通过、不套用执行完成条件。设计有缺口则标草案 / 部分设计，按已知资料继续补齐；必须依赖用户的项提出具体问题并说明影响。
+Before cleanup match each requested object, entry, and outcome, including later requests, to a case and latest evidence. Add missing cases. Return to stage 4 for any ready authorized work. Preserve pending jobs, objects, and outputs needed for rereads.
 
-实测收尾前，从约定及用户后续补充中逐项取出要求的对象、入口与结果，在用例表定位对应行，核对最后证据及仍可执行的下一步。缺用例就补录；尚有授权内可执行项就回到阶段 4。仍需回读的对象、在途任务和产物先保留，避免清理使终态无法核实。
+1. Restore this run's changes through normal business interfaces under [Browser execution](browser-testing.md) §9. Remove only authorized test records and reread to the agreed depth.
+2. Trace inventory → cases → assertions → runtime evidence and work backward from each final outcome through handoffs. Reconcile contradictions under [Scope analysis](scope-analysis.md) §9. Report unknown scope, design gaps, representative sampling where individual tests were required, and outstanding assertions. For tool limitations compare every original point with the last successful operation. Resume newly reachable checks. Summarize proven behavior, gaps, IDs, and retest conditions for affected modules. Alternate samples prove only their actual steps.
+3. Stop on scope completion, user stop, agreed run-wide budget or deadline, or unresolved prerequisites after asking. Exhausting one allowance pauses only related charges. One success, no new defects, or context pressure cannot establish completion. Save a checkpoint and resume when needed.
+4. Preserve necessary redacted evidence. Follow [Browser execution](browser-testing.md) §2 item 5 to close only test-owned groups or tabs and verify closure. Protect unrelated tabs in mixed groups. Record retained or unclosable tabs and reasons. Keep temporary captures in the artifact or temporary directory and clean up unneeded files.
+5. After cleanup set the report to Closed. This describes run state only. Provide the path, bounded conclusion, high-priority defects, gaps, and support needed. Separate execution from analysis. Calculate durations from actual timestamps with time zones.
+6. Without a request, never commit, publish reports, send messages, modify the skill, or upload results to its author.
 
-1. **恢复数据**：按[浏览器执行](browser-testing.md)第 9 节，通过正常业务入口清理本轮创建的数据、恢复本轮修改的字段，并按约定层级回读。
-2. **完成核对**：从范围清单逐项查到用例、实际断言及运行证据，并从每条约定流程的最终结果倒查所需交接。存在未盘清的范围、已知设计缺口、只做代表抽样的指定逐测项或未执行断言时，报告具体边界；只对证据齐全的范围声明已全量实测。按[范围分析](scope-analysis.md)第 9 节逐项核对并修正矛盾。对于受过工具限制的模块，将原测试点与最后一次成功操作逐项对照。已恢复可测的项返回执行；仍有缺口的模块在摘要中列出已证实的行为、缺失的断言、关联用例及补测条件。不同样本和替代入口的证据只计入实际走过的步骤。
-3. **结束条件**：约定范围已执行完 / 用户要求停止 / 达到约定的整轮预算停止条件或时限 / 剩余项经请求仍无法满足。没有新 bug、跑通一次正向、上下文快满，都不是结束理由；达到某项消费上限只暂停相关消费，其余已授权用例继续。
-4. **交付**：完成下述清理并记录结果后，将报告状态改为“已结束”（不代表通过）。在对话中给出报告路径、总体结论及适用边界、高优先级缺陷、未覆盖项、需要用户支持的事项，并说明哪些是实测、哪些只是分析。
-5. **清理**：先保存必要证据，按[浏览器执行](browser-testing.md)第 2 节第 5 项核对归属，关闭本轮测试打开的分组或标签页，并重新读取确认。混合分组只关闭本轮标签，不关闭用户原有或其他会话页面；需保留或无法关闭的列出具体原因，写入报告。临时截图等放在测试产物目录或系统临时目录；脱敏后保留必要证据，清理其余临时文件。
-6. 未经要求不提交 Git、不发布报告、不发送消息、不回写本技能、不上传给作者。
+For corrections or third-party follow-ups, link each original case and evidence to new evidence and applicable builds. After withdrawing false positives, recheck missing sample and branch coverage. Keep samples, expected differences, evidence locations, and recovery conditions. Merge duplicate IDs and distinguish completed from pending work.
 
-复盘或接收第三方补测清单时，将每条更正关联原用例、原证据、新证据与适用版本。撤销误报后，检查原来误判为已覆盖的对象或分支是否还缺实测。补测条目保留样本、预期差异、证据位置和恢复条件，合并重复编号并标明已执行与待执行。
+When resuming a delivered run, set In progress first. Keep dated snapshots. Synchronize the current summary, original rows, findings, and spending after each batch. Deliver one current conclusion with cutoff time and last known pending states.
 
-续测已交付的报告时，先把当前状态更新为进行中；保留带时间的历史快照，每批同步更新当前摘要、原用例行、缺陷状态和消费统计。交付时只保留一个当前结论，注明截至时间与在途对象的最后状态。
-
-结论边界：
-- 有必测端或关键链路未完成 → 不能写“全栈全流程验收通过”。
-- 指定模块测试 → 结论只适用于该模块和已验证的依赖。
-- 冒烟 → 只说明已执行路径基本可用。
-
-## 本阶段易遗漏项
-
-| 错误做法 | 正确做法 |
-| --- | --- |
-| 报告耗时写一个估计值 | 用真实时间戳计算，注明时区 |
-| 一次正向成功就写“风险已关闭” | 未测分支保留为部分覆盖和剩余风险 |
-| 上下文快满了就宣布完成 | 保存恢复点；上下文恢复后读回原记录，直接执行下一条已授权用例 |
-
-## 下一步
-
-未满足结束条件则回到对应阶段继续；等待支持时保存恢复点与待办，不能把阶段交付称作全部完成。
+Missing required components or critical flows preclude a full-stack pass. Module conclusions cover only the tested module and verified dependencies. Smoke establishes basic usability only for executed paths. Return to the appropriate stage if unfinished. When waiting for help, save pending work and label interim delivery clearly.

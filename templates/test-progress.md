@@ -1,174 +1,174 @@
-# 测试进度
+# Test progress
 
-本文件是执行中的工作记录，用于中断恢复、交接和数据恢复。**用例的定义和状态以测试报告为准**，本文件不重复维护用例表。字段可按项目增删；示例行仅用于说明粒度，使用时删除。
+Use this file for recovery, handoff, and restoration. The report owns case definitions and statuses. Adapt fields and remove illustrative rows.
 
-| 部分 | 更新方式 |
+| Section | Update rule |
 | --- | --- |
-| 1 恢复点 | 每次保存时覆盖为最新状态 |
-| 2 范围分析 | 阶段 2 写入；执行中发现遗漏时补充 |
-| 3 执行日志 | 每条用例完成、每个重要事件发生后追加，不改历史条目 |
-| 4 消费台账、5 数据变更台账 | 发生时立即记录 |
+| 1 Checkpoint | Replace at every save |
+| 2 Analysis | Start in stage 2 and extend as discoveries arise |
+| 3 Execution log | Append after each case or significant event. Preserve history |
+| 4 Spending and 5 Data changes | Record immediately |
 
-## 1. 恢复点
+## 1. Checkpoint
 
-- 最近保存时间（含时区）/ 报告中最近同步的用例编号 / 回读确认结果：
-- 当前阶段（分析 / 用例设计 / 执行 / 复核 / 等待支持 / 收尾 / 已结束）：
-- 当前阶段文件、已读规则章节 / 版本、尚缺必读项（仅作读取索引，不能替代正文）：
-- 当前用例与下一步：
-- 当前页面、角色、浏览器与分组 / 标签页标识（区分本轮新建与用户原有 / 其他会话；新建时更新，记录原视口）：
-- 当前运行版本与核验依据；相对上一批的变化及受影响用例：
-- 已发出但结果未知的操作（对象 ID、发生时间、核对方式）：
-- 消费：已批准上限 / 已消耗 / 剩余：
-- 待恢复的数据（见第 5 节）：
-- 等待用户的问题与答复状态：
-- 未保存成功的条目与补存方式（没有则写“无”）：
+- Last save with time zone, last synchronized case, readback result
+- Stage — analysis, design, execution, recheck, waiting, closeout, closed
+- Current guide, sections and versions read, required reading outstanding. Index only
+- Current case and next action
+- Page, role, browser, group and tab IDs, ownership, original viewport. Update on creation
+- Running build and evidence, changes since prior batch, affected cases
+- Uncertain operations with object ID, time, and verification method
+- Approved, used, and remaining allowance
+- Pending restoration under §5
+- Open questions and answers
+- Unsaved entries and recovery plan or None
 
-中断或上下文压缩后：先读本节、约定文件及报告状态 / 总结、当前与待办用例和关联证据；核对环境、运行版本、登录身份、未知结果与剩余授权，再按[技能入口](../SKILL.md)打开当前阶段并补读所需规则。报告可按编号分批读取；关联不明或证据冲突时扩大读取，收尾核对整轮。不凭聊天摘要重做操作。
+After interruption or context loss read this section, the agreement, report status and summary, active and pending cases, and linked evidence. Verify environment, build, identity, uncertain outcomes, and remaining permissions. Reopen the current stage through [SKILL.md](../SKILL.md) and reread missing rules. Read by ID in batches, expanding around ambiguous links or contradictions. Reconcile everything at closeout. Never repeat actions based on chat summaries.
 
-## 2. 范围分析
+## 2. Scope analysis
 
-### 2.1 各端清单
+### 2.1 Components
 
-| 端 / 服务 / 数据存储 | 入口 / 环境 | 职责 | 测试方式 | 纳入 / 排除 / 不适用 + 依据 | 缺少条件 / 已请求的支持 |
+| Component, service, store | Entry and environment | Responsibility | Method | Scope decision and basis | Missing conditions and requested help |
 | --- | --- | --- | --- | --- | --- |
-| | | | | | |
+|  |  |  |  |  |  |
 
-### 2.2 能力清单
+### 2.2 Capabilities
 
-每项能力在“能力与行为约定”列简述用户目标、前置 / 输入、规则与结果及依据；复杂细节引用下方调用链、状态表、权限矩阵和闭环定义，未知规则标待确认。静态内容按受众、内容和展示条件填写。
+Record goal, prerequisites, input, rules, outcomes, and sources. Cross-reference paths, states, permissions, and workflow definitions. Flag unknown rules. For static content specify audience, copy, and display conditions.
 
-| 能力编号 | 能力与行为约定 / 依据 | 端 | 页面 / 后台入口 | 接口 / 任务 | 数据对象与状态 | 功能类型（A–O） | 纳入 / 排除 / 不适用 + 依据 | 关联用例 |
+| Capability ID | Contract and basis | Component | Page or admin entry | API or job | Object and state | Type A–O | Scope and rationale | Cases |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 示例：CAP-01 | 用户确认商品后创建本人订单；价格与计费按已确认契约，状态及终态见 2.4 / 2.6；缺少契约时先待确认 | 前台 + 后台 | `/checkout`；后台“订单管理” | `POST /api/orders` | Order：待支付 → 已支付 → 已完成 | A、G、J | 纳入：核心业务 | TC-ORD-001～012 |
+| Example CAP-01 | Create an order owned by the confirming customer. Check agreed pricing or flag unknowns. See §§2.4 and 2.6 | Customer and admin | Checkout and order management | POST /api/orders | Order pending payment → paid → complete | A, G, J | Included, core flow | TC-ORD-001–012 |
 
-### 2.2.1 页面与内容模块清单（网页范围）
+### 2.2.1 Pages and content
 
-按[页面与文案验收](../references/site-content.md)对照应有与实际，包含已纳入但缺失的模块；实际是否存在与是否适用分开。用例状态仍以报告为准。
+Follow [Site content](../references/site-content.md). Separate applicability from existence and retain missing required modules.
 
-| 模块 / 页面族 | 适用与纳入依据 / 待确认问题 | 预期受众 / 角色 / 语言 | 实际载体 / URL / 入口（未找到写查找边界） | 来源与证据 | 关联用例 |
+| Module or page family | Basis and open questions | Audience, role, locale | Actual location, URL, entry or search limits | Sources and evidence | Cases |
 | --- | --- | --- | --- | --- | --- |
-| | | | | | |
+|  |  |  |  |  |  |
 
-### 2.2.2 环境配置矩阵（配置范围）
+### 2.2.2 Environment matrix
 
-按[环境配置验收](../references/environment-config.md)逐环境、部署单元核对；不要填写秘密值。只有源码证据时不能填作运行事实。
+Follow [Environment configuration](../references/environment-config.md). Omit secrets and distinguish source evidence from runtime facts.
 
-| 配置项 / 消费方 | 环境 / 部署单元 / 版本 | 预期用途与资源归属依据 | 来源、覆盖 / 回退与生效阶段 | 已有证据层级与脱敏事实 | 缺少支持 / 下一核查动作 | 关联用例 |
+| Setting and consumer | Environment, unit, build | Expected use and ownership basis | Source, overrides, fallback, effective stage | Evidence level and redacted facts | Missing help or next check | Cases |
 | --- | --- | --- | --- | --- | --- | --- |
-| | | | | | | |
+|  |  |  |  |  |  |  |
 
-### 2.3 核心调用链
+### 2.3 Critical call paths
 
-| 链路 / 变更行为 | 入口 → 请求 → 路由与方法 → 鉴权校验 → 服务分支 → 数据变化 → 终态（含 文件:行） | 分支触发条件 | 成功 / 失败信号 | 费用影响 | 未查明环节 |
+| Flow or changed behavior | Entry → request → route and method → authorization → service branch → data changes → terminal state, with file and line | Branch condition | Success and failure signals | Cost | Unknown steps |
 | --- | --- | --- | --- | --- | --- |
-| | | | | | |
+|  |  |  |  |  |  |
 
-### 2.4 状态表（适用时）
+### 2.4 State table
 
-| 对象 | 当前状态 | 动作 | 角色 | 是否允许 | 目标状态 | 前台可见性 | 用例 |
+| Object | Current state | Action | Role | Allowed? | Target state | Customer visibility | Case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| | | | | | | | |
+|  |  |  |  |  |  |  |  |
 
-### 2.5 权限矩阵（适用时）
+### 2.5 Permissions
 
-| 能力 / 操作 | 未登录 | 普通用户 | 他人的对象 | 管理员 | 其他角色 |
+| Capability or action | Signed out | Regular user | Another user's object | Admin | Other roles |
 | --- | --- | --- | --- | --- | --- |
-| | | | | | |
+|  |  |  |  |  |  |
 
-### 2.6 业务闭环定义
+### 2.6 End-to-end outcomes
 
-| 闭环 | 发起角色与条件 | 对象与状态链 | 最终结果 | 不变量（金额、数量、归属、唯一性） | 失败 / 取消的预期 | 关联用例 |
+| Flow | Actor and conditions | Object and states | Final outcome | Invariants including amount, count, owner, uniqueness | Failure or cancellation expectation | Cases |
 | --- | --- | --- | --- | --- | --- | --- |
-| | | | | | | |
+|  |  |  |  |  |  |  |
 
-### 2.7 测试数据准备
+### 2.7 Test data
 
-| 场景组 | 需要的数据（数量 / 状态 / 归属 / 可区分的值） | 来源（复用 / 新建） | 命名 | 需保护的对象 | 副作用 |
+| Scenario group | Count, state, owner, distinguishing values | Reuse or create | Naming | Protected records | Side effects |
 | --- | --- | --- | --- | --- | --- |
-| | | | | | |
+|  |  |  |  |  |  |
 
-### 2.8 分析完整性
+### 2.8 Analysis completeness
 
-- 已读取的需求、配置、实现、既有测试及用途：
-- 同一能力的多个入口与契约差异、抽样依据：
-- 尚待分析的能力及原因：
-- 执行中补入的遗漏及触发事实：
-- 反向核对的规则 / 状态 / 元素 / 数据变化 → 对应测试点、用例与证据；未映射或证据不足项：
-- 下一步补测 / 支持请求及依据；仍可继续的独立路径：
+- Requirements, settings, implementations, and tests reviewed and why
+- Entry variants, contract differences, and sampling basis
+- Pending capabilities and reasons
+- Omissions found during execution and triggering evidence
+- Rules, states, controls, and data changes traced back to points, cases, and proof. Unmapped or weak evidence
+- Next tests or support requests with rationale and independent paths
 
-### 2.9 规则 / 风险与测试设计
+### 2.9 Rules, risks, and design
 
-按[用例设计与深度](../references/test-design.md)填写关键规则 / 风险；已有状态表、权限矩阵可引用，不重复抄写。仅保存设计依据，用例定义和状态仍以报告为准。
+Follow [Test design](../references/test-design.md). Reference existing matrices. Keep case definitions and results in the report.
 
-| 规则 / 风险标识、能力编号 | 已核实依据与失败后果 | 优先级理由 | 方法、输入类 / 边界 / 条件 / 转换或组合强度 | 代表数据与抽样边界 | 关联用例 / 待确认问题 |
+| Rule, risk, capability IDs | Verified basis and impact | Priority rationale | Method, partitions, boundaries, conditions, transitions or combination strength | Samples and limits | Cases or questions |
 | --- | --- | --- | --- | --- | --- |
-| | | | | | |
+|  |  |  |  |  |  |
 
-### 2.9.1 交互元素覆盖清单（UI 范围）
+### 2.9.1 Interactive controls
 
-按[UI 审查](../references/ui-review.md)第 1.1–1.2 节登记。覆盖边界写清页面 / 区域、角色、状态与视口；未触达条件单列缺口，不能只用初始页面快照宣称全量完成。这里只保存发现与归属事实，测试点定义、映射和用例结果以报告为准。
+Follow [UI review](../references/ui-review.md) §§1.1–1.2. Record discovery and ownership here. Keep test points, mappings, and results in the report. An initial snapshot cannot establish full coverage.
 
-| 功能点 / 能力编号 | 稳定元素编号 | 页面 / 区域、角色 / 状态 / 视口 | 元素类型、名称与定位描述 | 出现条件 / 支持动作 | 已观察 / 待核实及证据 | 代表实例、去重 / 纳入 / 排除依据 | 报告测试点编号 / 未覆盖原因 |
+| Capability | Stable control ID | Page, region, role, state, viewport | Type, name, location | Visibility conditions and actions | Observed or pending with evidence | Sample, deduplication and scope basis | Report point ID or gap |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| | | | | | | | |
+|  |  |  |  |  |  |  |  |
 
-- 已检查的页面、区域与状态组合：
-- 尚未触达的角色 / 状态 / 动态区域及所需支持：
-- 本批新增元素与待补映射：
+- Page, region, and state combinations checked
+- Unreached roles, states, dynamic regions, and support needed
+- New controls and pending links this batch
 
-### 2.10 探索记录
+### 2.10 Exploration
 
-| 任务 / 目标风险 | 起始角色、版本与数据 | 实际尝试路径与证据引用 | 新增用例 / 发现 | 未探索部分与原因 |
+| Goal and risk | Initial role, build, data | Actual path and evidence | New cases and findings | Unexplored areas and reasons |
 | --- | --- | --- | --- | --- |
-| | | | | |
+|  |  |  |  |  |
 
-## 3. 执行日志
+## 3. Execution log
 
-每条一节，追加在末尾：
+Append one entry per event.
 
 ```markdown
-### YYYY-MM-DD HH:mm:ss +08:00 ｜ TC-xxx-000 ｜ 结果：通过 / 失败 / 部分覆盖 / 阻塞
-- 运行版本：
-- 端 / 页面 / 角色 / 视口：
-- 操作及预期变化 / 应保持不变的内容（引用用例）：
-- 页面选择 → 请求参数 → 响应关键字段 → 显示 / 回读：
-- 对象 ID 与回读结果（异步时分列：受理凭据、查询 HTTP / 业务码、任务状态、产物；注明时间与证据）：
-- 控制台 / 网络异常：
-- 证据位置：
-- 消费 / 数据变更：
-- 缺陷 / 观察编号：
-- 未覆盖与原因：
-- 已同步报告：是（已回读）/ 否（原因）
-- 下一步（新分支 / 证据矛盾 / 待补断言及关联测试点，无新增则按既有计划）：
+### YYYY-MM-DD HH:mm:ss UTC | TC-xxx-000 | Passed / Failed / Partial / Blocked
+- Running build
+- Component, page, role, viewport
+- Action, expected changes, invariants, case reference
+- Page choice → request → response fields → display and reread
+- Object ID and reread. For async work record acceptance, query HTTP and business codes, job state, output, timestamps, and evidence separately
+- Console and network anomalies
+- Evidence location
+- Spending and data changes
+- Finding IDs
+- Gaps and reasons
+- Report synchronized and reread, or reason pending
+- Next step and linked points for new branches, contradictions, or outstanding assertions
 ```
 
-## 4. 消费台账
+## 4. Spending ledger
 
-不涉及时写“不涉及”。只记录脱敏的业务字段。
+Use redacted business fields or N/A.
 
-| 时间 | 用例 | 操作 / 服务 | 对象 ID | 授权依据与上限 | 金额或额度变化（前 → 后） | 结果 / 未知项与核对方式 |
+| Time | Case | Action and service | Object ID | Authorization and cap | Amount or credits before → after | Outcome, uncertainty, verification |
 | --- | --- | --- | --- | --- | --- | --- |
-| | | | | | | |
+|  |  |  |  |  |  |  |
 
-结果未知的消费不按失败重试，先查原操作。对象未核实时写缺口，不以模板名代替任务 ID；分别注明页面反馈、任务结果与计费 / 退款证据，历史行更正追加依据和关联报告位置。
+Check the original operation before any retry. Record unknown IDs explicitly. Template names cannot replace job IDs. Separate UI, task, charge, and refund evidence. Append corrections with basis and report reference.
 
-## 5. 数据变更台账
+## 5. Data change ledger
 
-| 对象 ID / 类型 | 所属用例 | 本轮新建，或原值 | 本轮写入值 | 恢复前当前值 | 恢复方式与结果 | 回读证据 | 冲突 / 保留原因 |
+| Object ID and type | Case | New or original value | Test value | Current before restoration | Method and result | Reread evidence | Conflict or retention reason |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| | | | | | | | |
+|  |  |  |  |  |  |  |  |
 
-恢复规则：当前值 = 本轮写入值 → 恢复原值；当前值 = 原值 → 无需恢复；其他值 → 暂停该对象并询问用户。删除页面记录不能证明费用已退回。
+Restore when current equals test value. Leave original values alone. Otherwise pause that object and ask. Deleting a visible record proves nothing about refunds.
 
-## 6. 批次交接
+## 6. Batch handoff
 
-- 本批用例范围与运行版本：
-- 已完成 / 未完成 / 阻塞及原因：
-- 未知结果、消费、数据变化：
-- 适用授权与当前支持条件：
-- 浏览器及其他待交接状态：
-- 下一批计划：
+- Case range and build
+- Completed, unfinished, blocked, reasons
+- Unknown outcomes, spending, data changes
+- Permissions and available support
+- Browser and other session state
+- Next batch
 
-## 7. 验证限制
+## 7. Verification limits
 
-记录未能执行的检查、缺少的条件及影响范围；阻塞项注明依赖与失败证据、已请求的支持和恢复条件，未执行的独立流程不能只引用相邻功能故障。
+List unexecuted checks, prerequisites, and affected scope. For blockers include dependencies, failure evidence, help requested, and release conditions. Explain independent untested flows separately.

@@ -1,66 +1,47 @@
-# 阶段 4：执行真实浏览器测试
+# Stage 4. Run live browser tests
 
-## 进入本阶段先读取
+Read [Browser execution](browser-testing.md) §§3–12, [Test design](test-design.md) §§6–7, [Test dimensions](test-dimensions.md) §5, [Progress](../templates/test-progress.md) §§3–7 and [Report](../templates/test-report.md) §§6–16 with subsections. Continue the existing files. Keep the complete [UI review](ui-review.md) for UI work and [SEO and performance](seo-performance.md) for full web acceptance or relevant specialist tests. Reread any missing batch rules before acting.
 
-先读[浏览器执行](browser-testing.md)第 3–12 节、[用例设计与深度](test-design.md)第 6–7 节、[测试维度](test-dimensions.md)第 5 节；读取[进度模板](../templates/test-progress.md)第 3–7 节与[报告模板](../templates/test-report.md)第 6–16 节（含子节），沿用阶段 2–3 已建立的文件。UI 范围使用已读[UI 审查](ui-review.md)全文；网页完整验收或涉及 SEO / 性能时使用已读[SEO 与性能](seo-performance.md)全文。操作前确认本批对应的专项规则仍在当前上下文，不清楚就重读相关节。
+## Each case
 
-已读且仍在当前上下文的内容可沿用；未读取、被截断或中断后已不可用的规则需要补读。读取失败记为条件缺口，不凭标题或记忆替代正文。
+Follow [Browser execution](browser-testing.md) §§3–12.
 
-## 本阶段步骤与门禁
+1. Record IDs, key fields, states, remaining allowance, expected changes, invariants, and observation points.
+2. Observe the current page before selecting a control. Inspect it again after each change.
+3. Wait for a business completion signal such as a status, new record, or terminal job state. Dispatching a click proves only that attempt.
+4. Compare UI choices → request parameters → business response fields → rendered values. Inspect business codes even on HTTP 200.
+5. Reread the same object after reload, navigation, admin lookup, or a permitted read-only query.
+6. Check changes, invariants, and next-step usability. Rate UI under [UI review](ui-review.md), business logic, and data independently. Resolve contradictions and new branches through further analysis. Open exported files and inspect contents.
+7. Immediately update the report row, append a progress event, and update findings and ledgers. Reread saved records before proceeding.
 
-按[浏览器执行](browser-testing.md)第 3–12 节。每条用例的基本动作：
+## Continue through blockers
 
-1. **记基线与预期**：相关对象 ID、关键字段、状态、额度前值；明确本次操作应改变什么、什么应保持不变、从哪里核实。
-2. **先观察再操作**：读取当前页面，确认目标元素再点击或输入；页面变化后重新读取。
-3. **等完成信号**：等到可见的业务结果（状态文字、新记录、任务终态）。“点击已发送”不算完成。
-4. **对照请求**：页面选择值 → 实际请求参数 → 响应业务字段 → 页面显示，逐项对应。HTTP 200 不等于业务成功。
-5. **回读**：刷新、换页面、去后台或用授权的只读查询核对同一对象。
-6. **核对后果再判定**：对照预期核对变化、不变量与下一步可用性；UI（按[UI 审查](ui-review.md)）、业务逻辑、数据流动分别给状态。新分支或证据矛盾回到分析补测试点，不能用成功提示结束判断。
-7. **立即保存**：更新报告中该用例行，进度日志追加一条；有缺陷、消费、数据变更时同步写入对应章节或台账。保存后回读确认，再开始下一条。
+- Complete authorized success paths before exceptions and boundaries. Track one business object across components. For named outputs, obtain parent and child IDs and actual entries from the job. Visit each, reread it, and use its output as agreed. Keep comparison samples separate. Check different entry contracts even with identical-looking outcomes. Credit pending tasks only for observed steps.
+- Classify cases as dependent, independently executable, or needing specific help, with reasons. Continue independent cases now. Identify affected scope and recovery conditions during unstable deployments. Follow [Browser execution](browser-testing.md) §§3 and 5. Slow work and adjacent errors alone never justify skipping a flow.
+- Review the feature → control → point → case map within each module. Identify the precise blocked action, checks possible on the current object, and alternate entries. An authorized existing batch can demonstrate results and detail views while new upload, parsing, and creation remain unverified. After a scroll timeout inspect actual position and continue reachable checks and independent routes.
+- Record shared blockers, release conditions, and original case IDs at the checkpoint. When navigation, file selection, or connectivity succeeds, immediately revisit all dependent points by role, object, and state. Update original rows. Reread confirmed submissions, charges, and imports by original ID.
+- Save long-running job IDs, latest states, and next read conditions. Check processing states across components and work on independent cases. At the next check, inspect original and child jobs. Open details for stalled summaries. Handle pending review within permission or request precise support. When only waiting remains, use supported waits and reread. Respect polling limits. If tools cannot continue, record last state and resumption conditions without promising background monitoring.
+- Without spending permission, mark real charge cases Blocked and explicitly record the unverified live path. Test noncharging price displays, insufficient funds, permissions, and validation. Label authorized sandbox, mock, or test payment passes as controlled-environment results. Retain the live gap. Check remaining budget against cost before requesting more.
+- Add cases for newly discovered in-scope branches. Recommend out-of-scope work separately. After scripted cases, explore core page families under dimension §5 and assign IDs to new findings.
 
-执行要点：
-- 先完成授权内的完整正向闭环，再测异常和边界。闭环用**同一个业务对象**串起各端，不同对象的成功不能拼成一条链路。用户点名本轮产物时，从任务记录取得对应对象、子对象与实际入口，分别访问并回读。其他样本可作对照，单列其证据。
-- 需要真实产出的流程，按约定实际使用产物并核对内容。若多个入口看起来得到同一结果，先查本项目规则是否给它们规定了不同的前置、行为或业务后果；存在差异时分别取证。在途任务只判定已经观察到的步骤。
-- 一步受阻只阻塞它和有证据依赖它的用例，其余继续；记录“依赖该断点 / 独立可继续 / 待具体支持”三类用例及理由。对独立且已授权项实际继续，不以重新询问是否继续代替执行；构建切换等确使目标不稳定时，明确受影响范围与恢复条件。按[浏览器执行](browser-testing.md)第 3、5 节核实依赖与异步终态，不因相邻功能报错或预计耗时长而跳过已授权闭环。
-- **模块内逐点续测**：打开报告的“功能 → 元素 → 测试点 → 用例”映射。对受影响模块逐个问：这个断点挡住了哪个操作？哪些检查能在当前对象上直接做？换入口后能验证哪些结果？例如，选档受限时可用同环境、已获准的现有批次实测结果列表和明细，注明样本；本轮上传、解析和新批次生成仍各自待验。滚动调用超时先重读画面，若实际已到达目标，继续逐项操作。未依赖滚动的路由或后台用例直接执行。
-- **恢复后主动补跑**：在进度恢复点用原用例编号记下共用断点及解除条件。首次成功到达目标、用户完成选档或连接恢复时，立即反查依赖它的全部测试点，按对象、角色和状态续跑尚缺的断言，并更新原用例行。已确认的提交、扣费和导入按原对象回读。
-- 遇到长任务，先保存任务 ID、最近状态和下次回读条件。趁等待查看同一对象各端的处理中展示，并执行独立用例；到回读点查看原任务及相关子任务的状态。若显示待审核或待人工操作，按已有授权推进或请求具体支持。若汇总长期显示执行中，打开同一对象的任务详情，核对最近进展和待处理动作。只剩等待时，使用当前会话支持的等待能力，到回读点实际查询；短轮询受限就依工具提示调整。工具确实无法继续时，记录最后状态与恢复条件，不承诺后台会自动跟进。
-- 消费未获授权时：需要真实扣费的用例记“阻塞”，结论写明“真实扣费链路未验证”；同一能力中不消费的检查（价格展示、余额不足拦截、权限、表单校验）照常执行。用户允许沙箱、测试支付或 mock 时可以补测，但要标明执行方式，结论写“在受控环境下通过”，真实链路仍保留缺口。
-- 执行中发现范围内的新分支，补充用例后继续；超出范围的列为建议，不自行扩大。
-- 完成脚本化用例后，对核心页面族做一轮探索式测试（见测试维度第 5 节），发现问题补用例编号。
+## Gate 4 after each batch
 
-**门禁 4**（每批结束时）：
-- [ ] 本批证据已回读；逐项检查失败、部分覆盖和阻塞用例还剩哪些断言。下一步优先取就绪的依赖或尚无实测证据的范围内能力；进入下一批直接执行。单条已判失败仍保留其可独立验证的剩余步骤。
-- [ ] 消费台账、数据变更台账与实际一致；结果未知项已列出。
-- [ ] 已按[用例设计与深度](test-design.md)第 7 节反查规则、状态与数据后果的遗漏，记录可继续的测试点及所需支持。
+- [ ] Reread evidence. Review remaining assertions in Failed, Partial, and Blocked cases. Continue independent checks even after failure. Prioritize newly ready dependencies and untested capabilities.
+- [ ] Reconcile spending and data changes. List unknown outcomes.
+- [ ] Apply [Test design](test-design.md) §7 to rules, states, and data consequences. Record next checks and required help. Start the next ready batch.
 
-## 本阶段易遗漏项
+## Examples under the [canonical statuses](../SKILL.md)
 
-| 错误做法 | 正确做法 |
-| --- | --- |
-| 截图很多就算 UI 审查完成 | 按页面族 × 状态 × 视口逐项检查并记录结论 |
-| 额度只用了一小部分，就说异常分支需要追加授权 | 核对剩余额度和下一步成本，额度内继续 |
-| 生成超时后再点一次 | 先按原任务 ID 查状态 |
-| 报告开头建一次，最后凭记忆重写 | 每条用例完成就更新报告并回读 |
-| 下载文件存在就判导出正确 | 打开文件核对内容 |
-| HTTP 200 就判成功 | 看业务码、数据和回读 |
-
-## 状态判定示例
-
-状态口径以[技能入口](../SKILL.md)为准，以下示例帮助逐层判定：
-
-| UI | 业务 | 数据 | 总体 | 理由 |
+| UI | Business | Data | Overall | Reason |
 | --- | --- | --- | --- | --- |
-| 通过 | 通过 | 通过 | 通过 | 全部适用层通过 |
-| 通过 | 失败 | 未执行 | 失败 | 任一层失败即失败 |
-| 通过 | 阻塞（缺消费授权） | 阻塞 | 部分覆盖 | 已有层实际执行，但未全部通过 |
-| 阻塞（浏览器不可用） | 阻塞 | 阻塞 | 阻塞 | 没有任何层能执行 |
-| 不适用 | 通过 | 部分覆盖（只做页面回读，约定要求查库） | 部分覆盖 | 不适用层不参与判定；数据层未达约定层级 |
+| Passed | Passed | Passed | Passed | All applicable checks passed |
+| Passed | Failed | Not run | Failed | One confirmed violation |
+| Passed | Blocked | Blocked | Partial | Charge unauthorized after UI verification |
+| Blocked | Blocked | Blocked | Blocked | Browser unavailable and no independent check |
+| N/A | Passed | Partial | Partial | Page reread available but required database check missing |
 
-## 协作边界
+## Collaboration and routing
 
-- 不要求多代理。客户端支持时，可以把只读的源码分析交给子任务，但子任务结果只是输入，仍需对照实现核对，不能用委托深度或输出长度代替分析完成。多会话并行执行测试需用户要求；共享浏览器、同一账号和同一业务对象必须串行，汇总者逐项核对证据。不硬编码模型、推理等级或会话链接。
+Collaboration is optional. Verify delegated read-only analysis against the implementation. Parallel test sessions require a user request. Serialize shared browsers, accounts, and objects. Reconcile each contribution with evidence. Avoid hardcoded models, reasoning levels, and session links.
 
-## 下一步
-
-新分支需设计用例时回到[阶段 3](stage-3-cases.md)；异常立即进入[阶段 5](stage-5-findings.md)，处理后回到本用例。满足结束条件才进入[阶段 6](stage-6-delivery.md)，不因一批结束提前交付。
+Return to [stage 3](stage-3-cases.md) for new cases. Enter [stage 5](stage-5-findings.md) immediately for anomalies and resume the interrupted case afterward. Enter [stage 6](stage-6-delivery.md) only when stop conditions hold.

@@ -1,226 +1,128 @@
-# 缺陷判定、定级、定位与修复方向
+# Defect confirmation, severity, diagnosis, and fixes
 
-阶段 5 使用：发现疑似问题时立即读取。目标是每个问题都**判得准、定得清、指得出方向、能复测**。本文件给出判定口径和定位方法的最低要求；能做更深入的根因分析时可以继续深入，但每项结论都必须有可核实的事实依据，禁止猜测；缺少证据时记录未核实项和取证动作。本文件不授权修改代码，修复需用户另行授权。
+Read immediately when a possible issue appears.
 
-## 1. 先保存，再判断
+## 1. Preserve first evidence
 
-发现异常的第一时间：
+Capture page state, screenshot if available, URL, viewport, role, build, environment, time and zone, relevant object, console, and requests. Record the shortest path from prerequisite through action to symptom. Save to report and progress before diagnosis.
 
-1. 保存首发证据：页面状态 / 截图、URL、视口、角色、时间（含时区）、相关请求与响应摘要、控制台错误、对象 ID。
-2. 写下最短复现步骤：前置状态 → 关键动作 → 异常结果。
-3. 同步写入报告和进度，然后再做判断和定位。
+## 2. Four questions
 
-不等测完整个站点后凭记忆补写。
+1. **What defines expected behavior?** Check requirements, demo, designs, API contract, comparable behavior, and applicable basic standards such as isolation, correct amounts, and usable rendering. With no basis record OBS and a specific question.
+2. **Were prerequisites correct?** Match role, data, environment, build, and steps. Correct faulty test setup.
+3. **Was the intended action performed?** Reread controls, focus, target, input, actual request, and completion signals. Record tooling gaps.
+4. **What is the impact?** Identify affected users, blocked decisions, monetary, data, and security consequences. Qualify unknowns.
 
-## 2. 是不是缺陷：四问
+Check used versus remaining amounts and units, valid role differences, intentional development noindex, stale or unfinished downloads, extension logs, and changed contracts before attributing problems.
 
-| 问题 | 怎样核实 | 答不上来时 |
+### 2.1 Separate symptoms, business outcomes, and causes
+
+Record each assertion, evidence, and unverified portion separately. Match object, environment, version, and observation time. Follow [Browser execution](browser-testing.md) §§5 and 7 for jobs and billing. Verify ownership through actual destinations and data sources, and expectations independently through the governing contract. Check the observation method itself, including command target, arguments, output, and timestamps.
+
+## 3. Classification
+
+| Class | Criteria | ID and case effect |
 | --- | --- | --- |
-| 1. 预期依据是什么？ | 需求、Demo、设计稿、接口契约、项目中同类功能的行为、通用规范（HTTP 语义、数据不能串号、金额不能算错、页面不能白屏等） | 记为待确认观察（OBS），写出要问用户的具体问题 |
-| 2. 前置条件对吗？ | 角色、数据、环境、版本、步骤与用例一致 | 修正前置后重测，不记缺陷 |
-| 3. 是工具或操作问题吗？ | 重新读取页面，确认元素已点中、页面已加载、输入值正确 | 记为测试方法问题并更正 |
-| 4. 影响是什么？ | 谁受影响、什么事做不成、是否涉及钱 / 数据 / 安全 | 先按可观察的影响记录 |
+| Confirmed defect | Verified contract violation, unusable path, incorrect result or decision, data loss, financial or security issue | `BUG-YYYYMMDD-###`, Failed |
+| Observation | Symptom with unclear rule, impact, reproduction, or proof | `OBS-###`, ask a precise question. Partial if it prevents passing |
+| Suggestion | Usable behavior with a preference or convenience improvement | `SUG-###`, no automatic effect |
+| Environment | Stopped service, wrong environment, unavailable dependency | `ENV-###`, retain confirmed failures. Otherwise Partial after some execution or Blocked if unable to start |
+| Test setup or method | Wrong preparation or action | Correct and rerun safely, no defect ID |
 
-常见误判：
+Reuse confirmed common causes across cases. Keep false-positive history and corrections. Choose one primary category from functionality, consistency, UI, interaction, content, performance, console or network, accessibility, compatibility, or security.
 
-- 字段含义猜错（如“已用 / 剩余”），先核实字段语义、单位和契约。
-- 把正常的权限差异当缺陷（普通用户看不到后台按钮是预期）。
-- 把预期的保护当缺陷（dev 环境禁止搜索引擎索引是正确的）。
-- 把下载未完成或旧文件当作产物错误。
-- 把第三方脚本、浏览器扩展的控制台日志当作项目错误。
-- 契约含糊或近期变更时直接判责任方；应先提出具体待确认问题，确认后更新预期并保留原证据。
+## 4. Severity
 
-### 2.1 把现象、业务结果与归因拆开核实
+Apply project definitions first. Otherwise rate by demonstrated impact, independently of category or resolution.
 
-每项结论分成“断言 → 当前证据 → 未核实项”：页面现象、业务结果、数据 / 费用后果、责任归属分别核实。只将已证实部分写入确认缺陷；缺少根因不妨碍记录真实故障，恢复成功也不抹掉首发问题。
-
-- 证据必须对应相同对象、环境、版本与时点。异步与消费的分层核对见[浏览器执行](browser-testing.md)第 5、7 节；跨层或跨时间证据不能自动互相替代。
-- 归属与预期分别查证：沿实际调用目标核实服务职责，结合数据来源、配置与使用规则判断差异。外部依赖不自动免除真实用户故障；同时异常不证明同源，局部观测不能代表完整部署，既有共享数据不属于自动清理范围。
-- 先确认取证方法有效：浏览器动作、辅助命令的实际目标 / 参数和解析结果应与本轮对象一致；方法有误先修正记录，未知写入结果先回读。视觉与性能的证据限制使用对应专项规则。
-
-## 3. 分类
-
-| 结论 | 条件 | 编号 | 对用例状态的影响 |
-| --- | --- | --- | --- |
-| 确认缺陷 | 违反明确要求或既有契约；或已证实造成不可用、错误结果、错误决策、数据 / 资金 / 安全问题 | `BUG-YYYYMMDD-###` | 关联用例记“失败” |
-| 待确认观察 | 现象存在，但规则、影响、复现或证据不足 | `OBS-###` | 影响通过判断时记“部分覆盖”；写出具体待确认问题 |
-| 优化建议 | 功能可用、无已证实违规，属于便利性、偏好或设计取舍 | `SUG-###` | 不影响用例通过 |
-| 环境问题 | 服务未启动、配置指向错误、第三方服务不可用等 | `ENV-###` | 已确认失败仍记“失败”；无失败且部分已执行记“部分覆盖”；前置缺失导致无法执行才记“阻塞” |
-| 测试数据或方法问题 | 前置数据不对、操作有误 | 不编号，记录更正 | 修正后重测 |
-
-同一根因可以关联多个用例，不重复建缺陷。排除误报时保留原记录和更正原因，不删除首发记录。
-
-问题类别选一个主类别：功能、数据一致性、界面、交互体验、内容、性能、控制台或网络、无障碍、兼容、安全。类别不决定严重程度。
-
-## 4. 严重程度
-
-项目有定级规范时用项目的。没有时使用：
-
-| 等级 | 判定 | 示例 |
-| --- | --- | --- |
-| 严重 | 核心业务不可用且无替代；数据损坏或丢失；资金 / 积分计算错误；越权读写他人数据；密钥或个人信息泄露 | 无法下单；支付成功不发权益；重复扣费；改 URL 能看到他人订单 |
-| 高 | 主要功能失败或结果错误，替代办法代价大；关键页面错误影响大量用户 | 搜索结果与条件不符；导出内容错误；后台审核后前台不更新 |
-| 中 | 局部功能异常，有合理替代；非核心页面错误；UI 问题影响操作但能绕过 | 某个筛选组合失效；改筛选后页码不重置；窄屏下按钮被部分遮挡 |
-| 低 | 轻微界面或文案问题，不影响操作和结果 | 间距不一致；错别字；图标未对齐 |
-| 提示 | 已确认的小改进点 | 缺少空态引导 |
-
-- 按实际影响定级，不按问题类型定级：UI 问题导致无法下单就是“严重”。
-- 轻微问题不等于只能当建议；也不为增加数量把偏好升级为缺陷。
-- 严重程度与处理状态是两个维度，分别记录。
-
-## 5. 分层定位：核对每层的事实
-
-按调用链比较实际结果与已核实契约，记录最早可观察到的不一致点；这不是根因已确认的证明。没有某项能力（如看不到网络请求）时注明缺口，不猜测，也不把“没有观测到”写成“没有发生”。
-
-**第 1 步 页面与控制台**
-
-- 保存实际错误信息、文件和行号，以及发生时的操作与页面状态。
-- 区分项目错误、框架警告与扩展 / 第三方日志；无法确定来源时写未核实。
-
-**第 2 步 请求是否发出、参数是否正确**
-
-- 在可核实的观测窗口中记录请求数量、时间及参数；未见请求时检查观测范围和操作是否生效，不直接归因于事件绑定。
-- 参数与页面选择不一致时写“页面选 X，实发 Y”，引用契约并核对参数生成链路。
-- 同一操作出现多次请求时记录各请求及业务结果，核对是否为约定行为；不能直接断言重复绑定、未防抖或重复挂载。
-
-**第 3 步 响应**
-
-| 观察 | 下一步核对的事实 |
+| Severity | Impact |
 | --- | --- |
-| 401 / 403 | 当前身份、会话状态、对象权限与接口契约；不能仅凭状态码判断责任方 |
-| 404 | 最终地址、路由契约、目标对象是否存在及可访问 |
-| 400 / 422 / 409 | 响应错误明细与对应字段、业务规则、冲突对象；不猜校验或冲突原因 |
-| 429 | 响应中的限流信息、约定配额与实际请求记录，不继续压测 |
-| 5xx | 原始响应摘要、trace ID、时间及获准读取的关联服务日志 |
-| 200 但业务码表示失败 | 业务码契约、实际对象状态与页面提示 |
-| 响应数据与页面不同 | 同一对象、同一时点的字段值，以及已读取的映射 / 格式化实现 |
-| 响应数据与预期不同 | 预期依据、请求参数及同一对象的后续数据核对 |
-| 返回 HTML 而不是 JSON | 内容类型、最终 URL、重定向链与接口契约 |
-| CORS 错误 | 实际控制台信息、请求源、目标地址及可见响应头 |
-| 超时 / pending | 可测的起止时间、请求状态与关联日志；不能凭等待现象判断后端、依赖或锁的原因 |
+| Critical | Core business unavailable without workaround, corruption, loss, serious financial exposure, unauthorized access, or secret disclosure |
+| High | Major operation fails or returns wrong results, costly workaround, critical page error |
+| Medium | Local malfunction with reasonable workaround, secondary page failure, or UI obstruction |
+| Low | Verified minor presentation or wording defect without outcome impact |
+| Informational | Confirmed minor improvement opportunity such as missing empty-state guidance |
 
-**第 4 步 数据**
+A UI problem can block checkout. A minor violation can still be a defect. Keep preferences separate.
 
-- 比较同一对象在页面、接口、后台、数据库（有权限时）的值，记录版本、时间、读写顺序和实际差异。
-- 只在契约明确且直接链路证据成立时定位责任层；未核实写入、查询、缓存或异步传播过程时列出缺口，不从差异直接推断根因。
+## 5. Layer-by-layer diagnosis
 
-**第 5 步 环境与配置**
+Find the earliest observable disagreement with the verified contract. Prove responsibility separately.
 
-- 在原授权范围内，使用可用角色、数据或环境做对照；记录已核实的配置与结果差异。
-- 刷新后现象消失只证明刷新前后结果不同，不证明缓存或前端状态管理有错。
+1. **Page and console**. Record action, state, exact sanitized error, file, and line. Separate application errors, framework warnings, third-party events, and unknown origins.
+2. **Request**. Verify capture window, count, timestamps, parameters, and actual destination. For missing traffic check client validation and observability first. Record selected versus sent values. Compare repeated requests and their business effects against the contract.
+3. **Response**. Use the following evidence checks.
 
-**第 6 步 源码（有源码时，只读）**
-
-- 沿已核实调用链读取文件、函数和分支，记录“已读取位置：文件:行”及相关代码事实。
-- 核实运行版本与源码的对应关系；调用链相关或代码看起来吻合，不等于该代码已被执行或根因已确认。
-- 同一能力的其他入口可以作为对照，不能替代失败入口复测。
-
-## 6. 常见现象与核查方向
-
-下表是取证脚手架，不是原因清单。只有核查证实缺陷后才能给出对应修复建议；沿用项目约定，不因示例自行替换架构或持久化方式。
-
-| 现象 | 应核对的事实 | 证实后可给出的修复方向 |
-| --- | --- | --- |
-| 刷新后筛选或页码丢失 | 是否要求保留、实际状态存取位置与恢复过程 | 按项目约定补齐状态保留与恢复 |
-| 翻页后筛选失效 | 翻页前后请求参数与查询契约 | 修正已确认丢失的筛选参数传递 |
-| 改筛选后页码不变且无数据 | 页码重置规则、请求页码和数据总量 | 按契约修正页码变化 |
-| 增删后列表不更新 | 操作结果、回读值与约定刷新时机 | 修正已确认缺失的更新环节 |
-| 双击产生重复记录或扣费 | 请求数、业务对象、实际扣费与幂等契约 | 修正已证实失效的重复操作保护 |
-| 时间显示相差整数小时 | 原始值、时区、解析与展示规则 | 统一到项目已约定的时间语义 |
-| 金额显示异常小数 | 计价规则、输入值、实际运算与格式化过程 | 修正已证实不符的计算或显示逻辑 |
-| 显示 undefined / null / NaN | 原始字段、字段契约及映射结果 | 修正字段映射或约定的空值处理 |
-| 图片或资源 404 | 实际 URL、资源存在性与访问契约 | 修正已证实错误的资源引用或配置 |
-| 隐藏按钮后直达仍可操作 | 当前角色、操作结果与权限契约 | 在已确认缺少校验的环节补齐权限规则 |
-| URL 换 ID 可见他人数据 | 授权测试对象归属、共享规则与实际响应 | 修正已确认违反归属规则的访问控制 |
-| 登录后反复回登录页 | 会话变更、请求响应与重定向链 | 修正已定位的会话或跳转环节 |
-| 不同入口结果不同 | 两入口契约、参数、数据与调用链 | 修正已确认不符合共同契约的分支 |
-| 仅某环境异常 | 已授权环境的版本、配置与数据差异 | 修正被证实与故障有关的差异 |
-| 页面闪烁或跳动 | 实际截图 / 录制、布局测量与发生步骤 | 修正已定位的布局或渲染变化 |
-| 文案显示为 key | 当前语言、实际 key、资源与加载结果 | 补齐已确认缺失或错误的文案资源 / 引用 |
-| `<b>` 显示成粗体 | 字段是普通文本还是富文本、允许格式与实际回读 | 仅在违反字段契约时修正渲染或过滤规则 |
-| 任务一直处理中 | 原对象状态、约定等待窗口与关联任务日志 | 修正已定位的状态流转断点 |
-| 导出与页面不一致 | 同一时点、对象范围、查询参数与导出契约 | 修正已确认不一致的查询或产物内容 |
-| 再次编辑仍显示已保存 | 提示含义、编辑状态与实际保存结果 | 按约定修正提示状态 |
-
-## 7. 事实依据与未核实事项
-
-| 类型 | 要求 | 写法示例 |
-| --- | --- | --- |
-| 已证实事实 | 指向实际观察、测量、已读取源码或已核实契约，并限定环境与范围 | “页面选择每页 200 条，捕获请求为 pageSize=100，证据：EV-…” |
-| 未核实事项 | 明确无法确定的内容、缺少的证据及下一核查动作，不填猜测答案 | “请求差异的原因未核实；需核对当前运行版本的参数生成链路” |
-| 根因结论 | 有直接因果链路证据或可验证的对照，能支持该原因而非仅有相关性 | “关联请求日志显示该分支实际覆盖参数；引用请求 ID、日志与代码位置” |
-
-- 一切基于事实，禁止猜测；不以“高度怀疑”“假设”“应该是”包装无证据结论。
-- 重复复现证明现象可重现，不自动证明根因；源码相关性不能代替运行证据。
-- 未测量的数值不写具体值（延迟、对比度等）；观察间隔不写成准确耗时。
-- 影响范围只写已验证对象 / 入口及契约能支持的范围，其他范围标未核实。
-- 用户确认属于环境限制时记录来源和边界，不据此把尚未验证的闭环改为通过。
-
-## 8. 缺陷记录
-
-标题格式：`[模块][页面或入口] 在[条件]下[操作]，[实际结果]（应为[预期]）`
-
-示例：`[订单][订单列表] 在第 3 页切换“已支付”筛选后列表为空且页码仍为 3（应回到第 1 页并显示已支付订单）`
-
-字段见[报告模板](../templates/test-report.md)的缺陷详情：编号、标题、严重程度、类别、端与模块、环境与版本、角色与视口、前置条件与对象 ID、复现步骤（每步对应证据）、预期结果与依据、实际结果、复现次数、影响范围、证据、定位分析、已核实责任层与位置或待定位事项、修复方向、修复后验证方法、待确认问题、复核与处理状态。
-
-| 不合格 | 合格 |
+| Observation | Inspect |
 | --- | --- |
-| 分页有 bug | 写出条件、操作、实际、预期和依据 |
-| 接口报错 | `POST /api/orders` 返回 500，响应体业务码 `E_DB`，时间 14:03:21 +08:00，trace-id 已记录 |
-| 应该是后端问题 | 请求参数与页面选择一致，响应包含不匹配 status 的对象（分别引用证据）；原因未核实，下一步核对当前运行版本的过滤实现与关联日志 |
+| 401 or 403 | Identity, session, ownership, and permissions |
+| 404 | Final route, object existence, and visibility |
+| 400, 422, or 409 | Error details, fields, validation, and conflicts |
+| 429 | Limits, quota, and request history. Stop repeated requests |
+| 5xx | Redacted response, trace ID, time, and authorized logs |
+| 200 with business failure | Business code, object state, and page handling |
+| UI differs from response | Same record and time, field mapping, and transformations |
+| Response differs from expectation | Contract, parameters, and subsequent state |
+| HTML for JSON | Content type, final URL, and redirects |
+| CORS | Console text, origin, destination, and visible headers |
+| Timeout or pending | Measured start and end, request state, and job ID |
 
-## 9. 修复方向
+4. **Data**. Compare the same object's fields across page, API, admin, and authorized database. Preserve unknown write, query, and transformation steps.
+5. **Environment**. Compare authorized roles, data, builds, and settings. A refresh changing the symptom cannot identify the cache or state manager as its cause.
+6. **Source**. Read confirmed call paths, functions, branches, and file locations. Match deployed version and runtime evidence before attribution. Another working entry is a control sample. Retest the failing entry separately.
 
-每个确认缺陷写明：
+## 6. Common symptoms and checks
 
-1. **已核实责任层**：有直接证据才填责任层并引用证据；否则写“待定位”。
-2. **已核实位置**：有源码时写已读取的“文件:行”或函数名及关联事实；没有源码时写实际接口路径和页面。定位不足不填猜测位置。
-3. **修复方向**：仅根据已证实事实给出具体方向（可参考第 6 节），不写“优化一下”等空话。依据不足写“待定位”并列所缺证据和下一核查动作，不强填修复方案；不直接修改代码。
-4. **修复后验证**：原复现步骤 + 需要一起回归的用例编号。
-5. **待开发确认的问题**：证据不足时列出具体问题。
+Use these leads to collect proof. Recommend changes only to mechanisms shown to be wrong.
 
-用户授权修复后才修改业务代码：遵循项目封装与风格，只改相关范围，不借机改造架构，修复后按第 12 节真实回归。
+| Symptom | Evidence to compare before suggesting a correction |
+| --- | --- |
+| Filter or page lost on refresh | Retention contract, storage, restoration |
+| Paging loses filters | Parameters before and after, query contract |
+| Filter leaves an empty later page | Reset rule, requested page, total |
+| Stale list after mutation | Operation outcome, reread, refresh timing |
+| Duplicate record or debit | Request count, object IDs, charge ledger, idempotency |
+| Time offset or amount precision | Raw values, zones, parsing, arithmetic, units, formatting |
+| Undefined, null, NaN | Field availability, conversion, empty-state rules |
+| Resource 404 | Resolved URL, asset existence, access rules |
+| Restricted action or record visible | Authorized test role, object ownership, sharing rule, actual server decision |
+| Login loop | Session transitions, responses, redirects |
+| Entry or environment differences | Contracts, parameters, paths, builds, configuration, data |
+| Flicker or movement | Frames, layout measurements, triggering step |
+| Translation key or formatted text | Locale resources, loading, plain versus rich-text contract |
+| Job remains pending | Original state, agreed window, related logs |
+| Export mismatch | Same time, scope, query, and export contract |
+| Stale saved indicator | Meaning, dirty state, and persisted values |
 
-## 10. 偶发问题
+## 7. Facts and unknowns
 
-- 已约定复核且操作安全、可重复时，在相同前置条件下复现，记录尝试次数和出现次数（如“5 次出现 2 次”）。
-- 付费、对外发送、不可逆操作不为补证据而重做。
-- 再次未复现时保留首发证据，写“暂未再次复现”，按证据决定是确认缺陷还是观察；不因第二次成功删除第一次失败的记录。
+Cite observed, measured, inspected, or contractual evidence. Give a specific next check for each unknown. Root causes require direct causal evidence or a discriminating comparison. Repetition establishes reproducibility. Avoid speculation, unmeasured latency or contrast values, and claims beyond verified samples. Record the source of user-confirmed environment limitations without passing incomplete flows.
 
-## 11. 缺陷复核
+## 8. Finding records
 
-阶段 0 约定的三种方式：
+Use [Report](../templates/test-report.md) §7.2. Name the module, entry, condition, action, actual result, and expected outcome. For example, “Orders list shows no rows after filtering for paid orders on page 3 despite matching orders on page 1.” Cite the required reset behavior. Include actual response codes, traceable steps, and exact discrepancies. Avoid unsupported ownership claims.
 
-- **发现后在授权内复核**（推荐）：发现后核对现象、预期和复现条件，必要时在原授权内重做对应步骤。
-- **初测后再确认**：初测结束后带缺陷清单询问用户。
-- **仅记录**：仍按第 2 节核对已有证据、明确已证实事实与未核实项，禁止猜测，但不新增复现操作。
+## 9. Fix direction
 
-复核的重复操作、消费、切换身份和数据变更仍受原授权约束，超出范围另行询问。
+Identify the verified layer and inspected file, line, or function. If unresolved write Diagnosis pending and list missing evidence and questions. Describe a concrete correction grounded in the facts, original verification steps, and related regression IDs. Modify business code only under separate authorization, within project conventions and the affected scope.
 
-未约定或选择“初测后再确认”时，初测结束后这样询问：
+## 10. Intermittent issues
 
-> 初测发现以下问题：BUG-…（复现需要：…；可能消耗：…；会改动数据：…）。是否复核？可选：全部复核 / 指定编号 / 暂不复核。
+When agreed and safe, repeat under equivalent conditions and report occurrences per attempt. Never repeat paid, external, or irreversible effects solely to improve documentation. Preserve first evidence even if later attempts fail to reproduce. Classify against the total evidence.
 
-没有回答不视为同意；用户已批准的范围不重复询问；没有发现问题时不发空的复核请求。
+## 11. Rechecks
 
-复核结果：已确认 / 未再次复现 / 排除误报（保留原记录与更正原因）/ 证据不足 / 未复核。复核不等于修复，“已确认缺陷”不能写进“已验证修复”。
+Follow the agreement for immediate authorized recheck, decision after initial testing, or recording only. Even in record-only mode evaluate existing evidence under §2. Original permissions still govern costs, identity changes, repeated operations, and mutations.
 
-**第三方反馈与结论更正**：
+If undecided and findings exist, list IDs, steps, likely cost, and side effects. Ask whether to recheck all, selected, or none. Reuse explicit approvals. Record confirmed, not reproduced again, false positive, insufficient evidence, or unchecked.
 
-1. 标明反馈来源、对应版本 / 环境 / 对象 / 时间和可访问的原始证据。转述“已查库”“已修复”“生产不会出现”仍是第三方陈述；未独立核实的部分注明来源与限制，不自动接受或否定。
-2. 比较同一断言的证据。后端记录不能证明视觉正常，源码相同不能排除渲染差异，单元测试通过不能代替浏览器复测；不同时间或版本的结果不能直接互相推翻。冲突不能解释时保留待确认项。
-3. 保留原编号、首发事实、更正时间、依据和影响范围。问题改类或拆分时建立旧新编号关联，未改变的问题不得重排编号导致引用串位。
-4. 同步检查主用例、缺陷标题与严重程度、闭环、专项、摘要、统计、消费 / 数据台账和复测建议。历史日志保留原时点记录并追加更正引用；后续恢复成功不抹掉首发故障，原因未明也不把真实故障降为通过。
+When evaluating outside feedback or correcting conclusions, follow these steps.
 
-## 12. 回归与修复验证
+1. Record source, build, environment, object, time, and accessible evidence. Label secondhand information.
+2. Compare evidence for the same assertion. Backend records cannot prove visuals. Source equality cannot prove identical runtime behavior.
+3. Retain ID, first facts, correction time, grounds, and affected scope. Check whether reclassification leaves a missing test.
+4. Synchronize case rows, titles, severity, workflows, specialist results, summary, statistics, ledgers, and regression recommendations.
 
-1. 记录缺陷编号、修复来源（本轮授权修复 / 开发者已修 / 其他轮次）、修复版本，并核实当前运行环境确实包含该修复。
-2. 按原复现步骤和原前置条件重测。
-3. 再测修复直接影响的流程和公共组件的主要调用方。
-4. 检查控制台和网络是否出现新问题，第三方无关日志单独归类。
-5. 结果分为：已验证修复 / 仍存在 / 本轮新发现 / 未复测 / 待确认（复测了但证据不足）。
-6. 本轮没观察到、没进入相应页面、找不到历史编号，都不能推定已修复；本轮新发现也不自动等于本次改动引入。
-7. 缺少历史基线只影响历史对比，不影响执行其他已约定的测试。
-8. 记录复测证据；“修复已完成”不等于“复测通过”。改动已写入、已提交 / 推送、自动化检查通过、目标环境部署、浏览器回归分别陈述，均需各自证据。
-9. 判断修复是否引入新失败需同条件基线；没有基线则保留归因缺口。基线验证仍遵守工作区和操作授权边界。
+## 12. Regression and fix verification
+
+Record ID, fix source, proposed build, and actual running build. Repeat original steps and prerequisites, then directly affected workflows and major shared-component consumers. Check fresh console and network issues separately from unrelated logs. Classify as Verified fixed, Persists, Newly observed, Untested, or Pending. Never infer a fix from absence, a missing ID, or an unvisited page. Without a historical baseline continue current testing and limit historical comparisons.

@@ -1,62 +1,53 @@
-# 网站页面完整性与全栈文案验收
+# Page completeness and cross-stack copy
 
-范围包含网页时，在阶段 2 盘点、阶段 3 编写用例前读取；完整验收执行全部适用项，冒烟和回归按主流程约定取舍。与 [UI 审查](ui-review.md)配合：本文件关注“应有内容是否存在、是否正确、是否与业务一致”，视觉布局仍按 UI 参考执行。仅测指定模块时覆盖该模块及必要依赖，不借页面清单扩展为全站测试。
+Read during stage 2 and before designing web cases in stage 3. Cover all applicable items for full acceptance. Respect narrow scope, smoke and regression agreements. Use [UI review](ui-review.md) for visual layout.
 
-## 1. 建立“应有”与“实际”的对照
+## 1. Compare expected and actual content
 
-不能只枚举已经实现的路由：缺失页面不会出现在现有菜单或源码文件中。
+1. Derive expectations from requirements, target users, business model, roles, regions, languages, project standards, and approved policies. Existing routes cannot reveal missing pages by themselves.
+2. Cross-check routes, catch-all handlers, middleware, CMS publication, navigation, footer, contextual links, and actual pages.
+3. In progress, record applicability, scope, location or search boundary, audience, language, sources, evidence, questions, and cases. Keep applicable missing modules.
+4. Ask specific questions about uncertain capabilities such as subscriptions, supported regions, or publication rules. Distinguish unknown requirements from verified omissions.
 
-1. 从需求、目标用户、实际业务、支持的角色 / 地区 / 语言、已发布承诺及已确认规范，整理候选页面与内容模块。下面的类别是下限参考，不是所有网站必须拥有的固定路由表。
-2. 分别核对路由 / catch-all / 中间件、CMS 发布数据、导航和页脚、注册 / 支付 / 账号等场景入口、可用的 sitemap。没有源码时记录可观测边界；未在菜单或 sitemap 看到不等于不存在。
-3. 在进度“页面与内容模块清单”逐项写：适用依据、是否纳入、实际载体与 URL / 入口、证据、待确认问题、关联用例。可由独立页、站内章节、弹窗或获准外链承载；不要强求 `/privacy` 等固定路径或独立文件。
-4. 缺少业务依据时先问具体问题（如是否支持订阅、面向哪些地区、现有政策批准版本在哪），记待确认观察。不能静默标不适用，也不能从“很多网站都有”推定本项目必需。
+## 2. Candidate modules
 
-## 2. 按网站能力核对候选模块
+| Area | Check when supported |
+| --- | --- |
+| Product and brand | Home, product and feature descriptions, navigation, about and operator details. Verify identity and claims |
+| Discovery and detail | Categories, search, lists, details, help. Distinguish empty results from missing objects |
+| Account and access | Login, signup, recovery, profile, expiration, denial, deletion entry. Avoid unauthorized resets or deletion |
+| Transactions and benefits | Prices, orders, payment outcomes, subscriptions, cancellation, refunds, invoices, currency, tax wording, cycle, renewal, and benefits |
+| Policies and trust | Privacy, terms, cookies and preferences, refund rules, cancellation, licensing and usage limits under confirmed requirements |
+| Support | Contact, help, FAQs, feedback, service status. Verify destinations without sending unauthorized messages |
+| Errors and recovery | Missing, withdrawn, denied, expired, system error, maintenance, and offline states. Separate routes are optional |
+| Administration | Configuration and publishing of content and policies, permissions, empty states, validation, and downstream display |
 
-| 类别 | 按实际业务核对的内容 | 适用性与测试重点 |
-| --- | --- | --- |
-| 产品与品牌入口 | 首页、产品 / 功能说明、导航、关于 / 主体信息 | 用户能辨认当前产品及主要用途；品牌、主体和能力承诺与已确认资料一致 |
-| 发现与详情 | 分类、搜索、列表、详情、帮助文档 | 业务需要这些入口时核对路径闭环；空结果与不存在对象不是同一状态 |
-| 账号与访问 | 登录、注册、找回、个人资料、会话失效、无权限、注销入口 | 只核对已支持的账号能力与承诺；纯展示站不强加注册，密码重置 / 注销按原授权，不为验收擅自执行 |
-| 交易与权益 | 定价、订单、支付结果、订阅管理、取消 / 退款说明、账单 | 按实际商业模式核对费用、币种、税费表述、计费周期、续费与权益；没有支付时不要求购买页 |
-| 政策与信任内容 | Privacy Policy、Terms of Service、按需 Cookie 说明 / 偏好、退款 / 取消政策、授权许可 / 使用限制 | 结合数据处理、支付、内容授权及已确认的适用要求逐项判断，细则见第 4 节 |
-| 支持与联系 | 联系 / 帮助 / FAQ、问题反馈、状态说明 | 按服务承诺核对可达性与实际联系方式；不为验证地址擅自发邮件或提交工单 |
-| 异常与恢复 | 404、不存在 / 下架的对象、无权限、会话过期、系统错误、维护 / 离线（如支持） | 区分页面与状态，不要求每种状态都有独立路由；核对提示、状态语义和恢复动作 |
-| 管理后台 | 相关内容 / 政策配置与发布、权限提示、空态、错误态、操作说明 | 按实际后台能力核对；网站有静态政策页不意味着必须开发政策 CMS |
+## 3. Error pages
 
-## 3. 错误页不能只看“有一个 404 文件”
+Identify a known unused path from routing rules. Check top-level, relevant nested, and localized routes. Separately verify missing routes and valid routes with missing or withdrawn objects. Check direct navigation, internal links, and reload. Review explanation, language, brand, navigation, recovery, and sensitive information exposure.
 
-- 从实际路由规则确认一个未使用的路径，测试顶层、范围内嵌套路由、语言前缀（适用时）；未知路径不应意外落入其他业务通配路由。记录实际 URL、角色、响应与画面。
-- 分别测试“路由不存在”和“路由存在但对象不存在 / 已下架”。使用获准测试对象或已确认不存在的标识，不枚举真实用户数据，不为造场景删除业务对象。
-- 核对直达、站内跳转和刷新；确认错误说明、当前语言 / 品牌、返回首页 / 上一级 / 帮助入口可用，不循环跳转、不白屏、不显示内部堆栈。
-- 页面显示 404 不证明 HTTP 状态为 404；记录文档响应、数据请求响应和最终页面的差别。SPA 回退、SSR、静态部署按已核实架构和约定判定；公开页面的状态与索引问题联动 [SEO 与性能](seo-performance.md)，不能仅因 HTTP 200 就认定错误页正常，也不一概将所有 SPA 回退定为缺陷。
-- 401 / 403 或登录跳转先核对身份、权限与既定隐藏资源策略，不泄露受保护对象是否存在。业务空态、权限不足、系统故障不要共用误导性的“不存在”提示。
-- 500、维护、离线等不能安全触发时写未验证；已有授权的受控响应只能证明该受控条件下的界面，不代表真实服务故障链路已验证。不主动停止服务或更改生产配置制造错误。
+Record document response, data request, and final display separately. A visible 404 cannot establish HTTP status. Evaluate SPA fallback, SSR, and static hosting against actual architecture. Use [SEO and performance](seo-performance.md) for public indexing effects. Check identity and concealment rules before interpreting 401, 403, or login redirects. Leave unsafe error, maintenance, and offline conditions unverified. Label authorized controlled responses separately.
 
-## 4. 政策与服务说明：存在、可达、内容、行为分别核对
+## 4. Policy and service descriptions
 
-- **存在与可达**：从实际页脚、注册 / 支付等适用入口点击；核对直达、刷新、移动端及语言版本。链接指向正文而非空页、登录墙、首页或其他站点模板；是否需要登录按预期受众判断。
-- **正文质量**：标题与正文匹配；核对已确认的运营主体、产品名、联系方式、适用范围、版本 / 生效日期及更新方式，不残留占位符、其他品牌、失效链接或未经确认的承诺。缺少日期等字段不自动判违法，先核对已确认要求。
-- **事实一致性**：把已观察的数据收集 / 用途、外部服务、上传内容处理、保存 / 删除行为、收费 / 续费 / 退款规则，与政策相应条款对照。只写证据支持的差异，未见第三方请求不证明不存在第三方处理。
-- **流程联动**：项目要求同意、版本留存、撤回 / 偏好管理时，验证实际入口、状态保存、刷新回读及相关行为；不自行增加“必须有复选框”等未经确认的设计要求。执行新的法律条款接受须遵守当前工具和用户的确认要求。
-- **法律边界**：检查页面完整性和已核实规则一致性，不代替法律审查。若需要认定某地区的法定义务，先确认地区与业务事实，查当前官方依据；依据或法律结论不足时记录待专业确认，不猜测，不把“页面存在”写成“合规通过”。
+- Open actual footer, registration, and checkout links. Check direct load, refresh, mobile, language versions, intended access, and substantive body content. Identify empty templates and wrong destinations.
+- Verify title, operator, product, contact, scope, effective dates, version, and updates against approved materials. Flag placeholders, copied brands, dead links, and unsupported promises.
+- Compare observed collection, processing, third parties, uploaded content handling, retention, deletion, charges, renewal, and refunds to specific clauses. Missing observed traffic cannot prove absence of third-party processing.
+- When required, verify consent, retained versions, withdrawal, and preferences under existing permissions.
+- Report completeness and confirmed discrepancies. Leave legal determinations to qualified review. A missing date alone cannot establish illegality.
 
-## 5. 全栈各模块文案与实际语义
+## 5. Copy and business meaning across components
 
-按“端 × 模块 × 角色 × 状态 × 语言”检查，不能只抽首页。共享术语可复用核验结果，但各模块的费用、状态、权限和错误映射须独立核对。
+Check component × module × role × state × language. Reuse shared terminology checks while validating charges, statuses, permissions, and errors individually.
 
-- **文案载体**：导航 / 标题、字段标签与帮助、按钮、确认弹窗、空态 / 加载 / 成功 / 失败提示、表头 / 指标、通知模板、下载 / 导出、后台配置的内容。后端错误码 / 状态与数据枚举是映射依据，不要求内部日志采用营销文案。
-- **动作准确**：按钮说“保存草稿”实际不应发布；“删除 / 归档”“取消订阅 / 立即终止权益”“退款 / 退积分”区分真实后果；禁用原因和恢复建议可理解且与当前权限、数据状态相符。
-- **状态准确**：请求受理、排队、处理中、成功、失败、部分成功分别对照实际业务终态；不能把 HTTP 200、任务已提交或仅前端成功提示写成业务完成。
-- **数据准确**：字段含义、已用 / 剩余、总量 / 筛选量、金额 / 积分、币种、日期 / 时区、有效期与单位必须对应契约和同一对象回读；记录显示原文、来源字段、格式化规则和实际值。
-- **跨端一致**：串起“后台配置 / CMS / 翻译资源 → API 字段 / 错误码 → 前台或后台显示 → 通知 / 导出”。按实际能力读取与追踪；内容发布或配置修改仅在授权内执行。失败时不能透传对用户无意义或含秘密的内部错误；面向开发者的文档 / 错误码按真实受众判断。
-- **语言与合理性**：错别字、语病、歧义、原始 key、插值缺失、占位符、品牌串用、残留其他模块文案、支持语言间金额 / 限制 / 义务含义不一致。措辞偏好归建议；违反明确契约或可证实地误导操作 / 判断才判缺陷。版权年份或缺少某种文风本身不构成错误。
-- **承诺可核实**：“免费 / 不限量 / 永久 / 即时 / 不保存数据”等表述必须与已核实限制和行为相符；证据不足写待确认，不能编造反例或自行认定虚假宣传。
+- Cover navigation, headings, labels, hints, actions, dialogs, empty and loading states, success and failure, metrics, notifications, downloads, exports, and configured text. Use internal codes and enums as mapping evidence.
+- Compare actual effects of save draft versus publish, delete versus archive, stopping renewal versus immediate loss of benefits, and cash versus credit refunds. Check disabled reasons and recovery.
+- Distinguish accepted, queued, processing, success, failure, and partial success using business evidence.
+- Verify used and remaining, total and filtered, cash and credits, currency, precision, units, time zones, and expiry. Record original display, source field, formatting, and same-object reread.
+- Trace admin, CMS, or translation resources through storage, API, rendered views, notifications, and exports.
+- Identify typos, ambiguous phrasing, untranslated keys, interpolation errors, placeholders, conflicting brand names, broken links, and missing translations by exact location. Confirm meaning before flagging historical dates.
+- Verify promises such as free, unlimited, permanent, instant, or guaranteed against approved conditions and observed behavior. Distinguish style suggestions from defects.
 
-## 6. 落盘与完成条件
+## 6. Records and completion
 
-页面缺失和跨端文案问题都生成独立可判定用例，分别关联 M、X6 及实际业务维度；复用主用例编号，不重复计数。每完成一项即更新报告专项明细并回读。
-
-- 页面记录：应有模块与依据、实际载体 / URL、已检查来源与入口、实际响应 / 正文 / 恢复结果、证据、关联用例、未覆盖项。无法找到时记录搜索边界；证据不足用“在已查范围内未找到”，不声称全站绝对不存在。
-- 文案记录：端 / 模块 / 角色 / 语言 / 状态、实际原文、预期依据、对应接口 / 数据或配置来源、用户影响、证据与用例编号。摘录必要且脱敏的内容，不复制账号和秘密。
-- 全站完整验收收尾时，应有清单的每项都有适用结论和已纳入项的用例结果；范围中应有但未实现的页面不能从分母消失。未核实项和未执行链路保留缺口，不能以“所有现有页面都打开了”宣称齐全。
+Create independently decidable cases for missing pages and semantic discrepancies under M and X6. Record expected modules, basis, actual URL, role, language, entries checked, response, body, recovery, and gaps. For text capture exact redacted wording, location, expected meaning, sources, cross-system evidence, and impact. At closeout reconcile every expected item with an applicability decision and linked cases or specific questions. Keep unverified and missing items visible.

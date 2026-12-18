@@ -1,32 +1,32 @@
-# 第三方来源与许可
+# Third-party sources and licenses
 
-核对与适配日期：2026-10-26。本文用于来源追溯和随包保留许可，日常测试不需要默认读取。以下内容是参考资料，不是另一个技能的调用入口。
+Originally reviewed and adapted on 2026-10-26. This document preserves attribution and license terms for distribution. These references do not invoke other skills during testing.
 
-## 已读取的上游技能
+## Upstream skills reviewed
 
-| 来源与固定版本 | 核对文档 | 许可与权利声明 |
+| Source and pinned revision | Materials reviewed | License and attribution |
 | --- | --- | --- |
-| Anthropic `webapp-testing`，`dbd4588f9e1033efb41dad4bef2f7947c8993d44` | [SKILL.md](https://github.com/anthropics/skills/blob/dbd4588f9e1033efb41dad4bef2f7947c8993d44/skills/webapp-testing/SKILL.md) | [Apache-2.0](https://github.com/anthropics/skills/blob/dbd4588f9e1033efb41dad4bef2f7947c8993d44/skills/webapp-testing/LICENSE.txt)；Copyright 2026 Anthropic, PBC. |
-| Vercel `dogfood`，`04ba5264dade678062c3cdcce0f4f293e748249f` | [SKILL.md](https://github.com/vercel-labs/agent-browser/blob/04ba5264dade678062c3cdcce0f4f293e748249f/skill-data/dogfood/SKILL.md)、[问题分类](https://github.com/vercel-labs/agent-browser/blob/04ba5264dade678062c3cdcce0f4f293e748249f/skill-data/dogfood/references/issue-taxonomy.md)、[报告模板](https://github.com/vercel-labs/agent-browser/blob/04ba5264dade678062c3cdcce0f4f293e748249f/skill-data/dogfood/templates/dogfood-report-template.md) | [Apache-2.0](https://github.com/vercel-labs/agent-browser/blob/04ba5264dade678062c3cdcce0f4f293e748249f/LICENSE)；Copyright 2025 Vercel Inc. |
-| gstack `qa` / `qa-only`，`a1487458d3e9d194949ef0a02ea093b5a7278f30` | [QA 方法](https://github.com/garrytan/gstack/blob/a1487458d3e9d194949ef0a02ea093b5a7278f30/qa/sections/qa-patterns.md)、[qa-only 入口](https://github.com/garrytan/gstack/blob/a1487458d3e9d194949ef0a02ea093b5a7278f30/qa-only/SKILL.md) | [MIT](https://github.com/garrytan/gstack/blob/a1487458d3e9d194949ef0a02ea093b5a7278f30/LICENSE)；Copyright (c) 2026 Garry Tan |
+| Anthropic `webapp-testing`, `dbd4588f9e1033efb41dad4bef2f7947c8993d44` | [SKILL.md](https://github.com/anthropics/skills/blob/dbd4588f9e1033efb41dad4bef2f7947c8993d44/skills/webapp-testing/SKILL.md) | [Apache-2.0](https://github.com/anthropics/skills/blob/dbd4588f9e1033efb41dad4bef2f7947c8993d44/skills/webapp-testing/LICENSE.txt). Copyright 2026 Anthropic, PBC. |
+| Vercel `dogfood`, `04ba5264dade678062c3cdcce0f4f293e748249f` | [SKILL.md](https://github.com/vercel-labs/agent-browser/blob/04ba5264dade678062c3cdcce0f4f293e748249f/skill-data/dogfood/SKILL.md), [Issue taxonomy](https://github.com/vercel-labs/agent-browser/blob/04ba5264dade678062c3cdcce0f4f293e748249f/skill-data/dogfood/references/issue-taxonomy.md), [Report template](https://github.com/vercel-labs/agent-browser/blob/04ba5264dade678062c3cdcce0f4f293e748249f/skill-data/dogfood/templates/dogfood-report-template.md) | [Apache-2.0](https://github.com/vercel-labs/agent-browser/blob/04ba5264dade678062c3cdcce0f4f293e748249f/LICENSE). Copyright 2025 Vercel Inc. |
+| gstack `qa` / `qa-only`, `a1487458d3e9d194949ef0a02ea093b5a7278f30` | [QA patterns](https://github.com/garrytan/gstack/blob/a1487458d3e9d194949ef0a02ea093b5a7278f30/qa/sections/qa-patterns.md), [qa-only entry](https://github.com/garrytan/gstack/blob/a1487458d3e9d194949ef0a02ea093b5a7278f30/qa-only/SKILL.md) | [MIT](https://github.com/garrytan/gstack/blob/a1487458d3e9d194949ef0a02ea093b5a7278f30/LICENSE). Copyright (c) 2026 Garry Tan |
 
-## 适配与修改说明
+## Adaptations
 
-本技能将下列方法作中文改写并接入已有流程，未打包上游执行脚本或浏览器驱动：
+This skill adapts the following methods to its workflow. No upstream scripts or browser drivers are bundled.
 
-| 来源 | 采纳内容 | 为当前需求作出的调整 |
+| Source | Method | Adaptation |
 | --- | --- | --- |
-| webapp-testing | 从实际渲染状态识别目标，观察后操作，等待页面准备完成 | 使用当前环境已授权的浏览器工具；等待业务完成信号，不硬性套用 networkidle；不引入 Python Playwright、自动启动服务或关闭用户浏览器的命令 |
-| dogfood | 发现问题即时记录，按静态或行为问题组织证据，步骤与证据关联，优先核心业务 | 保留源码辅助分析；视频按能力和需要提供；不索要聊天验证码或导出认证文件；不设缺陷数量目标；不把偶发且已有证据的问题直接丢弃；复现受原操作和消费授权限制 |
-| gstack QA | 区分冒烟、完整验收与回归，按实际变更映射页面，优先直接影响，保留历史基线 | 回归不自动扩为全站；不引入 Aside、浏览器安装、自动修复提交、评分体系或遥测；旧缺陷仅在实际复测通过后标记修复，不以两轮问题清单差集代替验证 |
+| webapp-testing | Identify targets from rendered state, observe before acting, and wait for readiness | Use authorized browser tools and business completion signals. No mandatory network idle, Python Playwright setup, automatic service startup, or closing user browsers |
+| dogfood | Capture issues immediately, organize static and behavioral evidence, link steps to proof, and prioritize core workflows | Allow source-assisted analysis and optional video. Never collect verification codes in chat or export authentication state. Preserve intermittent evidence without defect quotas. Respect original permissions and spending limits during reproduction |
+| gstack QA | Distinguish smoke, full acceptance, and regression. Map changes to pages, prioritize direct impact, and retain historical baselines | Keep regression scoped. Exclude Aside, browser installation, automatic repair commits, scoring, and telemetry. Verify fixes by actual retest rather than comparing two issue lists |
 
-适配内容落在 [技能入口](../SKILL.md)、[浏览器执行细则](browser-testing.md)、[缺陷判定与定位](defect-diagnosis.md)、[范围约定](../templates/test-agreement.md)、[进度模板](../templates/test-progress.md) 和 [报告模板](../templates/test-report.md)。2026-11-09 的 1.1.0 结构调整把问题分类、即时取证、偶发问题记录和逐项回归比较从浏览器执行细则迁入缺陷判定与定位参考，没有引入新的上游来源；新增的测试维度目录为本技能原创整理。本轮可用的浏览器能力、用户约定的范围、消费上限和已有模板结构仍为执行依据。
+Adaptations appear in [SKILL.md](../SKILL.md), [Browser execution](browser-testing.md), [Defect diagnosis](defect-diagnosis.md), [Agreement](../templates/test-agreement.md), [Progress](../templates/test-progress.md), and [Report](../templates/test-report.md). On 2026-11-09 version 1.1.0 moved classification, immediate evidence capture, intermittent findings, and case-level regression comparison from browser execution into defect diagnosis. This introduced no new upstream sources. The test dimensions catalog is original to this skill. Available tools, agreed scope, spending limits, and template structure govern execution.
 
-这些来源不是运行时依赖，不需要安装或调用它们。以下许可保留对应上游材料的权利声明；本文件不为本技能其他原创内容另行指定开源许可。
+The referenced materials require no installation or invocation. The following notices preserve upstream rights. They do not assign a separate open-source license to other original work in this skill.
 
 ## Apache License 2.0
 
-Anthropic 与 Vercel 上述材料均使用 Apache License 2.0。下列完整条款取自固定版本的 Anthropic 许可文件；Vercel 的原始许可文件见上表，权利声明保留如下：
+The Anthropic and Vercel materials above use Apache License 2.0. The complete terms below come from the pinned Anthropic license file. The table links the original Vercel license. Its copyright notice follows.
 
 Copyright 2025 Vercel Inc.
 

@@ -1,47 +1,43 @@
-# 多环境配置与实际生效验收
+# Effective configuration across environments
 
-项目级完整验收或用户要求配置检查时，在阶段 1 读取，阶段 2 建立配置清单，阶段 3 生成用例，执行时补齐生效证据。指定模块 / 增量 / 回归只追踪其依赖的环境配置。环境名称以项目实际为准，dev、pre、staging、prod 是例子，不要求每个项目具备所有环境。
+Read at stage 1 for full project acceptance or configuration work. Build the matrix at stage 2, create cases at stage 3, and verify available runtime evidence during execution.
 
-## 1. 先明确目标与权限
+## 1. Scope and permissions
 
-- 核实本轮需要判断哪些环境、应用与部署版本；区分本地源码检查、部署配置检查、运行生效检查。只获得 dev 访问权时，可以发现源码中的配置风险，但不能宣称 prod 已验收。
-- 生产环境默认只读；不启动 / 重启服务、不 build、不改变量、不部署、不运行迁移、不切支付模式，不为配置测试发消息、扣费或写库。复用已启动服务和已有部署证据。
-- 配置读取只取必要的变量名、来源、引用位置和非敏感标识。不要整份打印 `.env`、CI secrets、连接串或进程环境；秘密仅记“已配置 / 未配置 / 无权核实”、所属环境的非敏感别名与证据位置。不要把凭据、含签名查询串的 URL 或认证状态写入报告 / 浏览器外部检测服务。
-- 缺部署平台、构建记录、服务端日志等支持时交互式请求只读证据或用户核实结果，记录来源；用户口述不冒充本轮实测。现有测试授权不自动赋予生产数据库或平台访问权。
+Identify target environments, applications, and builds. Separate local source, deployed settings, and observed runtime behavior. Production is read-only by default. Avoid starting services, building, editing settings, deploying, changing access, or triggering paid work without approval.
 
-## 2. 建立配置来源与环境矩阵
+Inspect only necessary names, sources, consumers, and non-sensitive resource identifiers. Never dump environment files, credentials, tokens, complete connection strings, or secrets. Request scoped read access or redacted evidence when deployment settings, build records, or logs are unavailable.
 
-先读取项目已有配置机制、启动 / 构建脚本、CI/CD 与部署说明，按实际使用框架和平台核实覆盖优先级；不假定 `.env.production`、某变量前缀或 NODE_ENV 能决定全部环境。需要外部文档时查询当前官方资料。
+## 2. Sources and environment matrix
 
-1. 列出实际环境和前台、后台、后端、异步任务等部署单元，以及预期资源归属依据。
-2. 追踪配置来源：默认值 → 环境文件 → 构建参数 / CI 变量 → 平台环境 / secret 引用 → 运行时覆盖 → 公共配置接口 / 缓存（仅列实际存在的环节，顺序以实现为准）。读调用方和空值 / 缺值回退，不只看变量声明。
-3. 区分构建时写进浏览器产物的公开配置与服务启动 / 请求时读取的服务端配置。记录当前运行版本、实际构建模式、构建来源及产物是否跨环境复用；只改运行变量不证明已内嵌的前端地址会变化。
-4. 在进度记录“配置项 / 消费方 → 环境 → 预期用途与资源归属 → 来源与覆盖 / 回退 → 生效阶段 → 已有证据 / 缺口 → 用例”。环境名不能替代归属证据；同一供应商域名也可能使用不同租户或模式。
+Read project configuration mechanisms, startup and build scripts, CI/CD, and deployment instructions.
 
-## 3. 按实际架构检查
+1. Inventory environments and deployment units including customer app, admin, backend, and jobs. Establish intended resource ownership and approved sharing.
+2. Trace defaults, environment files, build arguments, CI variables, deployment settings, runtime injection, service discovery, and overrides in the project's actual precedence order.
+3. Distinguish public values embedded in browser assets at build time from server startup or request-time settings. Verify the deployed artifact and effective version. Later variable changes may leave earlier builds unchanged.
+4. Record setting and consumer, environment, unit, build, expected use, evidence of ownership, source, override, fallback, effective stage, sanitized observation, evidence level, gap, next action, and linked case.
 
-| 配置组 | 核查事实与不一致后果 |
+## 3. Architecture-specific checks
+
+| Group | Inspect |
 | --- | --- |
-| 页面 / API / 后台 / WebSocket 地址 | 核对浏览器实际请求、代理重写和服务端请求去向；prod 是否误指 localhost、预发 / 开发服务、旧域名或不可达地址。相对 URL 按真实部署位置解析，不能仅搜索 dev 字样定案 |
-| 构建、默认值与开关 | prod 是否加载了开发默认值、mock、调试入口、关闭鉴权的测试开关；缺值是否回退到 dev，空字符串与未设置是否被分别处理。测试开关存在不等于启用，按运行证据判定 |
-| 数据库、缓存、队列、搜索、存储 / CDN | 按获准的脱敏配置与资源标识核对环境、租户、库 / namespace、桶、队列、索引和公开资源路径。检查环境串用或碰撞；经确认的共享基础设施可接受，不要求每环境独立采购资源，不以浏览器正常证明数据库归属正确 |
-| 登录与安全边界 | 站点 origin、允许来源、Cookie 域 / Path / 安全属性、OAuth 回调、会话与鉴权配置是否符合实际域名与协议；不索取或展示密钥、不临时放宽限制绕过失败 |
-| 支付、生成及外部服务 | sandbox / live 模式、商户 / 项目别名、计价与额度配置、回调 / webhook 地址、邮件发件域及模板、短信 / AI 服务所处环境；只读检查和既有回执不能写成真实支付或外部发送成功 |
-| 异步与定时任务 | worker、队列与后端是否指向约定资源，任务开关、时区、回调基址与运行版本是否一致；已有健康 / 运行日志能验证到哪一层写哪一层，不主动重放生产任务 |
-| 公开页面与内容 | 站点域名、canonical、sitemap、robots / noindex、静态资源、语言、品牌、联系方式、政策链接与环境一致；公开 prod 不应因复制 dev 设置而误禁索引，非公开环境按已确认策略验证 |
-| 可观测与运行限制 | 已约定的日志 / 监控项目归属、错误上报环境标签、超时、上传大小、功能开关等；根据项目预算和契约判断，不自定“生产最佳值” |
+| Site, API, admin, WebSocket | Actual destinations, proxies, rewrites, server calls, relative resolution, localhost, staging, old domains, unreachable URLs |
+| Build, defaults, switches | Development fallbacks, mocks, debug routes, test flags, disabled authentication, missing versus empty values, actual activation |
+| Database, cache, queue, search, storage, CDN | Approved aliases, tenant, namespace, bucket, queue, index, public asset path, cross-environment collisions. Accept verified intentional sharing |
+| Login and trust boundaries | Origin, allowed origins, cookie domain, path, security attributes, OAuth redirects, sessions, and authentication settings. Never relax protections to bypass a failure |
+| Billing, generation, external services | Sandbox or live, merchant and project aliases, pricing, quotas, callbacks, webhooks, sender domains, templates, SMS and AI environments. Historical receipts alone cannot verify a new transaction |
+| Jobs and schedules | Worker and backend targets, queue, switches, time zones, callback base, builds, available health and run logs. Never replay production jobs |
+| Public content | Domain, canonical, sitemap, robots, noindex, assets, language, brand, contact, policies. Match each environment's publication policy |
+| Monitoring and limits | Log and monitoring ownership, reporting tags, timeouts, upload limits, feature flags, and agreed budgets |
 
-## 4. 专查“prod 复用了 dev 配置”
+## 4. Detect development settings in production
 
-- 从消费配置的调用方追踪到最终来源，核对遗漏的生产变量是否触发开发回退、CI 环境选择错误、预发产物被直接提升、旧部署变量覆盖新值或旧静态资源仍在使用。它们是待查路径，不是无证据的故障原因。
-- 比较前台、后台、后端、worker 的运行版本和环境标识，防止一个端已切到 prod、其他端仍使用旧地址。记录证据时间；混合版本或版本不明时不能合并成一次 prod 通过。
-- 使用本轮获准的浏览器工具进行无副作用的访问，核对当前页面实际 API / 资源地址、重定向、控制台与网络结果；可用时结合只读部署 / 日志证据确认服务器侧目标。URL 含 prod 或 HTTP 200 不能证明依赖归属、鉴权、任务与付费链路正确。
-- 对“源码默认值为 dev，但部署覆盖尚不可见”记录源码事实和运行未核实，不直接判 prod 串用；对“prod 实际请求到已确认的 dev 服务”记录确认的不一致及影响，根因未定位时仍写待定位。
-- 发现跨环境写入 / 消费风险时，暂停依赖该配置的写操作和收费用例，立即告知用户，保留证据和已有对象 ID。不得用一次真实写库、扣费或发送来验证风险；其他已明确隔离的安全测试可继续。
+- Trace each consumer to the winning source. Verify whether missing production values activate development defaults. Resolve actual URLs before interpreting names.
+- Compare builds and identifiers for customer, admin, backend, and workers. Confirm shared resources are intentional and appropriately separated.
+- Use authorized harmless browser visits. Compare actual API and asset destinations, redirects, console, and network observations. Corroborate server-side targets with authorized read-only deployment or log evidence. A production-looking URL or HTTP 200 cannot establish dependency ownership, authentication, jobs, or billing.
+- Record a development default in source as a source fact. If overrides are unavailable leave deployed behavior Unverified.
+- Pause dependent writes and charges when cross-environment risk appears. Report affected units and evidence immediately. Continue safe independent checks.
 
-## 5. 结果与完成条件
+## 5. Results and completion
 
-- 每个配置用例写清预期依据、目标环境 / 部署单元 / 版本、已读取来源与覆盖链、脱敏的实际生效证据、影响及缺口；报告使用“源码已检查 / 部署配置已核对 / 运行生效已验证”区分证据层级，这些层级不替代主用例状态。
-- 对应层级缺证据或没有环境访问权时，按实际执行程度记部分覆盖 / 阻塞 / 未执行；已确认不一致记失败优先。不把“变量已填”“配置文件名正确”“dev 跑通”当作 prod 通过。
-- 项目级完整验收需对全部纳入的部署单元及其关键配置给出结果，所有未核实项可追踪；指定模块仅对相关依赖下结论。
-- 已获授权修复配置后，要核实新的部署 / 构建版本，再验证原失败入口及受影响链路；本技能默认不修改配置、不重建或发布。修复声明不代替实际生效证据。
+For each case document expected basis, target, build, source, overrides, effective stage, sanitized facts, impact, and gaps. Use Partial or Blocked for evidence limits according to actual execution. Distinguish unverified conditions from confirmed mismatches. Full project acceptance requires decisions for each included deployment unit and critical setting. Never extrapolate from development. After an authorized correction, verify the new build and deployment, rerun the failed assertion, and check affected consumers.

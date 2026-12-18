@@ -1,43 +1,47 @@
-# Browser Acceptance Testing · Web 全流程验收测试
+# Browser Acceptance Testing
 
-让 AI 助手用真实浏览器验收 Web 应用，逐条记录操作、预期、实际结果和证据。可以从整个项目开始，也可以只测一个模块、一次变更或一组已知缺陷。
+**English** | [简体中文](README.zh-CN.md)
 
-例如，验证订单取消时，助手会检查前台操作是否成功、刷新后状态是否保留，以及管理后台同一订单的状态是否一致。缺少后台或数据库访问权限时，报告会标出哪些结论仍待核实。
+Use an AI assistant to test a web application in a real browser. Each test records the actions taken, the expected and observed results, and supporting evidence. Cover an entire project, a single module, a change, or a set of known defects.
 
-## 安装
+For example, when testing order cancellation, the assistant checks whether the customer can cancel the order, whether the status persists after a refresh, and whether the admin console shows the same status for that order. If admin or database access is missing, the report identifies what remains unverified.
 
-将仓库克隆到助手支持的技能目录。以 Codex 的默认用户技能目录为例，执行以下命令。
+## Installation
+
+Clone the repository into your assistant's skills directory. For Codex, use the default user skills directory.
 
 ```sh
 git clone https://github.com/yaowangmx/browser-acceptance-testing.git ~/.codex/skills/browser-acceptance-testing
 ```
 
-让助手重新加载技能。其他支持 `SKILL.md` 的助手可将整个目录放入对应的技能目录，保留 `references/` 和 `templates/` 的相对位置。
+Reload skills in your assistant. For other assistants that support `SKILL.md`, put the entire folder in the appropriate skills directory. Keep `references/` and `templates/` alongside `SKILL.md`.
 
-仅设计方案时可以直接使用。实测需要助手能够控制真实浏览器，例如通过内置浏览器、扩展、MCP 工具或项目已有的 Playwright。技能本身不安装驱动，也不提供测试账号或付费额度。
+The instructions and templates are in English. Reports default to English. Request another language in your prompt if needed.
 
-## 使用示例
+Planning works without a browser. Live tests require an authorized way to control a real browser, such as a built-in browser, an extension, an MCP tool, or an existing Playwright setup. The skill supplies no drivers, test accounts, or paid credits.
 
-**先审方案**
+## Example prompts
 
-> 使用 browser-acceptance-testing，分析这个项目的前台、管理后台和接口。先列出完整业务流程、测试数据和验收标准，等我确认方案再执行。
+**Review the plan first**
 
-**验收一个模块**
+> Use browser-acceptance-testing to analyze the customer site, admin console, and APIs. List the end-to-end workflows, test data, and acceptance criteria. Wait for my approval before running the tests.
 
-> 使用 browser-acceptance-testing，在开发环境验证订单查询和取消流程。只用测试订单，核对前台和后台状态，禁止真实支付和退款。记录异常、复现步骤和证据。
+**Test a single module**
 
-**回归测试**
+> Use browser-acceptance-testing to check order lookup and cancellation in development. Use test orders only. Compare customer and admin views. Do not make real payments or refunds. Capture anomalies, reproduction steps, and evidence.
 
-> 读取上次的测试报告，结合本次变更，复测失败用例和直接受影响的流程。保留原始结果，列出本次仍未验证的部分。
+**Run regression tests**
 
-## 测试产物
+> Read the previous report and review the latest changes. Rerun failed cases and directly affected workflows. Preserve the original results and list anything still unverified.
 
-| 文件模板 | 记录内容 |
+## Test artifacts
+
+| Template | What it records |
 | --- | --- |
-| [测试约定](templates/test-agreement.md) | 范围、环境、角色、授权与消费上限 |
-| [测试进度](templates/test-progress.md) | 已执行步骤、证据位置、数据变更与续测起点 |
-| [测试报告](templates/test-report.md) | 用例结果、缺陷定位、修复建议、覆盖缺口与数据恢复情况 |
+| [Test agreement](templates/test-agreement.md) | Scope, environments, roles, permissions, and spending limits |
+| [Test progress](templates/test-progress.md) | Completed steps, evidence locations, data changes, and where to resume |
+| [Test report](templates/test-report.md) | Case results, defect analysis, suggested fixes, coverage gaps, and data restoration |
 
-生产环境默认只读，真实消费需要明确授权。浏览器不可用时可以继续分析和设计用例，报告会标明受阻范围。请勿将密码、令牌或真实业务数据提交到本仓库。
+Production is read-only by default. Real spending requires explicit permission. If browser access is unavailable, the assistant can still analyze the project and design cases while documenting blocked work. Keep passwords, tokens, and real business data out of this repository.
 
-完整流程见 [SKILL.md](SKILL.md)。参考资料与上游许可见[第三方来源与许可](references/third-party-notices.md)。
+See [SKILL.md](SKILL.md) for the full workflow and [Third-party notices](references/third-party-notices.md) for sources and licenses.

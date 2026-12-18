@@ -1,352 +1,337 @@
-# 网站测试报告
+# Web acceptance test report
 
-本报告在测试开始时创建，状态为“进行中”，每条用例完成后更新，结束时核对补齐，不在最后凭记忆重写。用户约定了其他格式时沿用其格式，把本模板的必要内容映射到对应章节或附录。只填写实际执行的结果；列出的维度不代表都已测过。不适用的章节写“不涉及 + 依据”。示例行仅用于说明粒度，使用时删除。
+Create at the start with status In progress. Update after each case and reconcile at closeout. Map required fields into the user's preferred format. Record actual results only. Explain N/A sections. Remove examples before delivery.
 
-## 0. 报告状态
+## 0. Report status
 
-- 本轮编号：
-- 报告状态：进行中 / 已结束（“已结束”不代表验收通过）
-- 工作方式：仅方案 / 方案并实测 / 续测或复核：
-- 方案完整性：草案 / 部分设计 / 已完成约定范围设计；主线、分支、适用维度缺口及依据（与执行状态分开；不能以用例数量证明完整）：
-- 当前阶段与阶段结论：
-- 创建时间 / 最近更新时间 / 时区：
-- 约定文件与进度文件位置：
-- 结束时间与结束原因（未结束时留空）：
+- Run ID
+- Status — In progress or Closed. Closing does not imply acceptance
+- Mode — plan only, design and execute, resume or recheck
+- Design — draft, partial, or complete for agreed scope. Identify missing workflows, branches, dimensions, and grounds separately from execution
+- Current stage and interim conclusion
+- Created, updated, time zone
+- Agreement and progress locations
+- End time and stop reason if closed
 
-## 1. 结论摘要（测试概述）
+## 1. Summary
 
-- 总体结论（一句话）及适用边界（项目级 / 指定模块 / 冒烟 / 回归）：
-- 已测试的端、页面族与功能：
-- 关键发现（按严重程度排序，列编号与一句话描述）：
-- 优先处理建议及理由：
-- 已验证的修复：
-- 影响结论的未覆盖与阻塞项（按受影响模块列用例编号、已实测行为、仍缺的测试点及补测条件）：
-- 需要用户支持或决定的事项：
+- One-sentence conclusion and limits for project, module, smoke, or regression
+- Components, page families, and features tested
+- Key findings by severity with IDs and brief descriptions
+- Recommended priorities and reasons
+- Verified fixes
+- Gaps by module with case IDs, tested behavior, missing points, and retest prerequisites
+- Required decisions or support
 
-## 2. 范围、环境与执行方式
+## 2. Scope, environment, and methods
 
-- 被测项目与关联工程：
-- 范围类型、执行深度、纳入与排除、用户原话依据：
-- 分析依据（源码、页面、接口、Demo、文档）与分析产物位置：
-- 访问地址与环境类型：
-- 源码分支 / 提交 / 未提交变更；运行版本与核验依据：
-- 测试日期与实际起止时间（含时区）：
-- 浏览器工具及版本、连接验证结果、实际浏览器与视口：
-- 实际执行方式（真实浏览器 / 接口 / 数据库只读 / 隔离测试 / 源码分析）：
-- 登录角色（账号代号，不含秘密）：
-- 本技能版本：
+- Project and related systems
+- Scope, depth, inclusions, exclusions, user wording
+- Source, UI, APIs, demos, documents, and analysis locations
+- URLs and environment types
+- Branch, commit, local changes, running build and evidence
+- Actual start and end dates, times, and zone
+- Browser tool and version, connection check, browser, viewport
+- Live browser, API, read-only database, isolated checks, or code review
+- Roles and aliases without credentials
+- Skill version
 
-## 3. 各端覆盖
+## 3. Component coverage
 
-| 端 / 服务 / 数据存储 | 职责 | 关联用例 | 实际验证内容与方式 | 结果 | 未覆盖 / 所需支持 |
+| Component, service, store | Responsibility | Cases | Actual verification and method | Result | Gaps and support |
 | --- | --- | --- | --- | --- | --- |
-| | | | | | |
+|  |  |  |  |  |  |
 
-只完成前台时，写明其他端和链路的缺口，不能判为全栈全流程通过。没有数据访问能力不等于数据层不适用。
+Limit frontend-only conclusions accordingly. Inaccessible data may still be applicable.
 
-## 4. 用例清单与结果（检查项与三层验收）
+## 4. Cases and three-layer results
 
-本表是用例定义和状态的唯一来源。同一用例含多项断言时，在证据与备注中逐项注明已测结果、未测项及原因。后续补测更新本行，再按下方口径重算总体状态；汇总引用本行。预期列引用规则 / 契约依据，并注明观察位置与完成信号、适用的应变化结果与不变量；设计方法、代表数据与优先级理由可引用进度的设计映射。涉及金额、积分或额度的用例，在“证据”列写明前后值，或引用进度文件消费台账的对应行。
+This is the sole record of case definitions and statuses. For every assertion record proof or an explicit gap. Update original rows after follow-ups and recalculate totals. Include expected changes, invariants, source of truth, observation point, and completion signal. Reference progress for methods, samples, and priority rationale. Show monetary and quota balances before and after or reference the ledger.
 
-| 编号 | 端 / 模块 | 优先级 | 前置（角色 / 数据 / 状态） | 操作 | 预期（通过标准） | UI | 业务 | 数据 | 总体 | 证据 / 对象 ID / 版本 | 缺陷 / 观察 | 未覆盖与备注 |
+| ID | Component and module | Priority | Role, data, state | Action | Acceptance criteria | UI | Business | Data | Overall | Evidence, object ID, build | Finding | Gaps and notes |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 示例：TC-ORD-003 | 前台 / 订单 | P0 | 用户 A 已登录；订单 #123 属于用户 B | 地址栏打开 `/orders/123` | 显示无权限或 404，不显示 B 的订单信息 | 通过 | 失败 | 不适用 | 失败 | 截图 `TC-ORD-003-1403.png`；`GET /api/orders/123` 返回 200 且含 B 的手机号 | BUG-20261109-002 | — |
+| Example TC-ORD-003 | Customer orders | P0 | User A signed in, test order 123 belongs to B | Open /orders/123 | Deny access or return 404 without disclosing B's details | Passed | Failed | N/A | Failed | UI denied access, but GET /api/orders/123 returned 200 with B's phone field. Redacted capture TC-ORD-003-1403.png | BUG-20261109-002 | — |
 
-状态口径：通过、失败、部分覆盖、阻塞、未执行、不适用。总体状态：任一适用层失败 → 失败；全部适用层通过 → 通过；有层已执行但未全部通过 → 部分覆盖；因前置缺失无法执行 → 阻塞；尚未开始 → 未执行。“不适用”只用于职责上不涉及的层；数据层仅按业务回读完成时，写明未直接核查数据库。
+Any applicable failure means Failed. All applicable layers passing means Passed. Incomplete execution or evidence after some execution means Partial. Missing prerequisites preventing execution mean Blocked. Otherwise use Not run. Reserve N/A for irrelevant layers. State explicitly when no direct database check occurred.
 
-### 4.1 关键能力的目标深度与证据
+### 4.1 Required depth and evidence
 
-按[用例设计与深度](../references/test-design.md)记录六个检查面：可达性、操作性、规则性、闭环性、鲁棒性、目标环境。它们不是认证等级或统一总分；结果引用主用例，不重复计数。
+Use [Test design](../references/test-design.md) to cover reachability, operability, rules, completion, resilience, and target environment. Reference primary cases without rescoring or duplicating them.
 
-| 能力 / 风险标识 | 目标检查面及依据 | 关联用例 | 实际证明的内容、方式与证据 | 未达到目标的部分 / 下一补测或支持 |
+| Capability or risk | Target aspects and basis | Cases | Actual proof, method, evidence | Shortfall, next test or support |
 | --- | --- | --- | --- | --- |
-| | | | | |
+|  |  |  |  |  |
 
-### 4.2 功能点 → 可交互元素 → 测试点 → 测试用例
+### 4.2 Feature → control → test point → case
 
-功能编号复用进度能力清单，元素编号引用进度交互元素清单；本表保存测试点定义与映射，执行状态只引用主用例表。允许多对多关联，不以一元素一用例强行合并不同规则。无交互元素的后端或内容检查注明“不适用 + 原因”；缺权限或待核实不是不适用。
+Reuse capability and control IDs from progress. Define points and many-to-many mappings here. Keep distinct rules separate. Reference primary cases for status. Explain N/A for noninteractive work. Missing permission or verification remains a gap.
 
-| 功能点 / 能力编号 | 元素编号与适用页面 / 角色 / 状态 | 测试点编号 | 检查行为、预期与依据 | 用例编号 | 排除依据 / 尚缺映射、条件或证据 |
+| Capability | Control, page, role, state | Point ID | Behavior, expectation, basis | Case IDs | Exclusion basis, missing links, prerequisites or evidence |
 | --- | --- | --- | --- | --- | --- |
-| | | | | | |
+|  |  |  |  |  |  |
 
-- 未关联测试点的范围内元素及原因：
-- 未关联用例的测试点及所需支持：
-- 未触达的页面状态 / 角色与枚举边界：
+- In-scope controls missing points and why
+- Points without cases and help needed
+- Unreached states, roles, and limits of enumeration
 
-## 5. 维度覆盖核对
+## 5. Dimension coverage
 
-对照[测试维度](../references/test-dimensions.md)，每行都要有结论。适用但没有用例 = 设计缺口，需要补充，不得同时声称完整方案。已设计但未执行 / 受阻另记执行缺口；缺工具不豁免设计。
+Decide every row under [Test dimensions](../references/test-dimensions.md). Applicable dimensions without cases mean incomplete design. Unexecuted or blocked cases are execution gaps. Tool limitations do not waive design.
 
-| 维度 | 适用？及依据 | 关联用例 | 结果 | 未覆盖 |
+| Dimension | Applicability and basis | Cases | Result | Gaps |
 | --- | --- | --- | --- | --- |
-| A 表单与输入 | | | | |
-| B 列表、搜索、筛选、排序、分页 | | | | |
-| C 详情与展示 | | | | |
-| D 登录、注册与会话 | | | | |
-| E 权限与数据归属 | | | | |
-| F 文件上传、下载与导出 | | | | |
-| G 支付、计费、积分与额度 | | | | |
-| H 异步任务、生成与队列 | | | | |
-| I 管理后台 CRUD | | | | |
-| J 审核、发布与状态流转 | | | | |
-| K 通知与外部发送 | | | | |
-| L 配置与开关 | | | | |
-| M 导航、路由与页面状态 | | | | |
-| N 多语言、地区与格式 | | | | |
-| O 编辑器、预览与富文本 | | | | |
-| X1 UI 视觉、交互与合理性 | | | | |
-| X2 兼容与响应式 | | | | |
-| X3 无障碍基础 | | | | |
-| X4 控制台与网络健康 | | | | |
-| X5 安全基础（非破坏性） | | | | |
-| X6 页面与全栈内容质量 | | | | |
-| X7 SEO | | | | |
-| X8 网页性能 | | | | |
-| X9 环境配置与生效 | | | | |
-| 项目特有风险（按需增行） | | | | |
+| A Forms and inputs |  |  |  |  |
+| B Lists, search, filters, sorting, pagination |  |  |  |  |
+| C Details and display |  |  |  |  |
+| D Login, registration, sessions |  |  |  |  |
+| E Permissions and ownership |  |  |  |  |
+| F Uploads, downloads, exports |  |  |  |  |
+| G Payments, billing, credits, quotas |  |  |  |  |
+| H Async jobs, generation, queues |  |  |  |  |
+| I Admin CRUD |  |  |  |  |
+| J Review, publishing, transitions |  |  |  |  |
+| K Notifications and outbound messages |  |  |  |  |
+| L Settings and feature flags |  |  |  |  |
+| M Navigation, routing, page state |  |  |  |  |
+| N Languages, regions, formatting |  |  |  |  |
+| O Editors, preview, rich text |  |  |  |  |
+| X1 Visuals, interaction, usability |  |  |  |  |
+| X2 Compatibility and responsiveness |  |  |  |  |
+| X3 Basic accessibility |  |  |  |  |
+| X4 Console and network |  |  |  |  |
+| X5 Non-destructive security checks |  |  |  |  |
+| X6 Pages and cross-stack content |  |  |  |  |
+| X7 SEO |  |  |  |  |
+| X8 Web performance |  |  |  |  |
+| X9 Effective environment configuration |  |  |  |  |
+| Project-specific risks |  |  |  |  |
 
-## 6. 关键业务闭环
+## 6. Critical workflows
 
-每条核心闭环一节，使用同一业务对象；不同对象的独立成功不能拼成一条闭环。
+Repeat per flow. Keep one business object throughout.
 
-### 闭环名称
+### Workflow name
 
-- 关联用例与对象 ID：
-- 最终目标、发起角色、起点与终态：
-- 不变量（归属、数量 / 金额 / 单位、权益、唯一性）：
-- 调用链与关键分支（实际命中证据 / 未核实环节）：
+- Cases and object ID
+- Ultimate goal, actor, starting and terminal states
+- Invariants such as ownership, count, amount, units, benefits, uniqueness
+- Call path, key branches, execution evidence, and unknowns
 
-| 步骤 | 主体与前置状态 | 动作与预期 | 实际状态、回读与不变量核对 | 证据 / 等待窗口 / 断点 |
+| Step | Actor and prior state | Action and expectation | Observed state, reread, invariants | Evidence, wait window, blocker |
 | --- | --- | --- | --- | --- |
-| | | | | |
+|  |  |  |  |  |
 
-- 产物核对（实际打开，内容与业务字段）：
-- 消费与关键状态变化：
-- 失败 / 取消 / 恢复分支的结果与副作用：
-- 结论与未闭环环节（在途时写明原任务 / 对象、最后观察时间与状态、下次回读条件）：
+- Output opened and inspected, contents and fields
+- Spending and important transitions
+- Failure, cancellation, and recovery outcomes and side effects
+- Conclusion and outstanding handoffs. For pending work include original job or object, last observation time and state, next check condition
 
-## 7. 缺陷与观察
+## 7. Defects and observations
 
-### 7.1 缺陷汇总
+### 7.1 Defect summary
 
-| 编号 | 标题 | 严重程度 | 类别 | 端 / 模块 | 关联用例 | 复核状态 | 处理状态 |
+| ID | Title | Severity | Category | Component and module | Cases | Recheck status | Resolution status |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| | | | | | | | |
+|  |  |  |  |  |  |  |  |
 
-### 7.2 缺陷详情
+### 7.2 Defect details
 
-每个确认缺陷一节：
+Repeat for each confirmed defect. Apply the same standard to shared and application-specific components. Identify ownership and required maintainers where verified.
 
 ```markdown
-### BUG-YYYYMMDD-###：[模块][页面] 在[条件]下[操作]，[实际结果]（应为[预期]）
-- 严重程度 / 类别 / 端与模块：
-- 环境、版本、角色、视口、对象 ID：
-- 前置条件：
-- 复现步骤（每步对应证据）：
-  1.
-- 预期结果与依据（需求 / Demo / 契约 / 通用规范）：
-- 实际结果（复合结论逐项列“断言 → 证据 → 未核实项”；区分页面反馈、业务终态与费用）：
-- 复现次数（尝试 N 次出现 M 次）或未重复验证的原因：
-- 影响范围：
-- 证据（截图、请求与响应摘要、数据回读）：
-- 定位分析（控制台 → 请求 → 响应 → 数据 → 环境 → 源码，各层结果）：
-- 已核实责任层与位置、证据引用（未核实则写“待定位”，不猜测）：
-- 缺少的证据与下一核查动作：
-- 修复方向（仅基于已证实事实；依据不足写“待定位”）：
-- 修复后验证方法与需要回归的用例：
-- 待开发确认的问题：
-- 复核状态 / 处理状态：
+### BUG-YYYYMMDD-### [Module] [Page] Action under condition produced actual result instead of expected result
+- Severity, category, component, module
+- Environment, build, role, viewport, object ID
+- Numbered reproduction steps with prerequisites and evidence per step
+- Expected result and basis in requirements, demo, contract, or standard
+- Actual assertions → evidence → unknowns. Separate UI response, business outcome, and costs
+- Occurrences out of attempts or reason for no repeat
+- Verified impact
+- Screenshots, redacted request and response summaries, data reread
+- Console → request → response → data → environment → source
+- Verified responsible layer and location with evidence, or Diagnosis pending
+- Missing proof and next check
+- Evidence-based fix direction or Diagnosis pending
+- Post-fix verification and regression cases
+- Developer questions
+- Recheck and resolution status
 ```
 
-公共模块与业务模块的问题使用相同标准，标明归属；需要其他维护方处理时注明。
+### 7.3 Observations (OBS)
 
-### 7.3 待确认观察（OBS）
-
-| 编号 | 位置与现象 | 为什么还不能确认 | 需要问用户的问题 | 关联用例 | 状态 |
+| ID | Location and symptom | What prevents confirmation | Question for user | Cases | Status |
 | --- | --- | --- | --- | --- | --- |
-| | | | | | |
+|  |  |  |  |  |  |
 
-### 7.4 优化建议（SUG）
+### 7.4 Suggestions (SUG)
 
-| 编号 | 位置 | 建议 | 收益 | 依据 |
+| ID | Location | Suggestion | Benefit | Basis |
 | --- | --- | --- | --- | --- |
-| | | | | |
+|  |  |  |  |  |
 
-### 7.5 环境与测试数据问题（ENV）
+### 7.5 Environment or test data issues (ENV)
 
-| 编号 | 现象 | 依据 | 影响的用例 | 下一步 |
+| ID | Symptom | Basis | Affected cases | Next step |
 | --- | --- | --- | --- | --- |
-| | | | | |
+|  |  |  |  |  |
 
-## 8. 界面测试（UI 审查）
+## 8. UI review
 
-按[UI 审查](../references/ui-review.md)记录。功能成功不能代替视觉检查；只看了部分区域或状态时记部分覆盖。
+Follow [UI review](../references/ui-review.md). Assess visuals separately from functional success. Mark incomplete states or regions Partial. Identify design basis, viewports, themes, representative pages, and uncovered variations.
 
-- 对照依据、视口与主题、页面族代表关系及未覆盖差异：
-
-| 页面族与 URL | 角色 / 视口 / 状态 | 视觉布局 | 交互反馈 | 信息合理性 | UI 结论 / 证据 / 缺口 |
+| Page family and URL | Role, viewport, state | Layout | Feedback | Information quality | UI result, evidence, gaps |
 | --- | --- | --- | --- | --- | --- |
-| | | | | | |
+|  |  |  |  |  |  |
 
-## 9. 专项结果（只填适用的维度）
+## 9. Specialist results where applicable
 
-### 9.1 控制台与网络请求
+### 9.1 Console and network
 
-| 页面 / 操作 | 类型（运行时错误 / Promise 拒绝 / 资源失败 / 4xx·5xx / CORS / 超时 / 预期 JSON 返回 HTML / 重复请求 / 字段异常） | 详情 | 是否本项目问题 | 关联编号 |
+| Page or action | Runtime error, rejected promise, resource, 4xx/5xx, CORS, timeout, HTML for JSON, duplicate request, or field mismatch | Details | Project issue? | Linked IDs |
 | --- | --- | --- | --- | --- |
-| | | | | |
+|  |  |  |  |  |
 
-### 9.2 安全基础
+### 9.2 Basic security
 
-| 检查 | 方式与边界 | 结果 | 关联编号 |
+| Check | Method and boundaries | Result | Linked IDs |
 | --- | --- | --- | --- |
-| | | | |
+|  |  |  |  |
 
-### 9.3 兼容与响应式
+### 9.3 Compatibility and responsiveness
 
-| 视口 / 浏览器 | 页面族 | 结果 | 关联编号 |
+| Viewport and browser | Page family | Result | Linked IDs |
 | --- | --- | --- | --- |
-| | | | |
+|  |  |  |  |
 
-### 9.4 无障碍基础
+### 9.4 Basic accessibility
 
-| 检查（键盘 / 焦点 / 名称 / 标签 / alt / 颜色） | 页面族 | 结果 | 关联编号 |
+| Keyboard, focus, name, label, alt, color | Page family | Result | Linked IDs |
 | --- | --- | --- | --- |
-| | | | |
+|  |  |  |  |
 
 ### 9.5 SEO
 
-- 域名与环境、应公开 / 排除集合的来源、全量或抽样范围：
-- 实际收录 / 搜索数据的来源、时间与权限（未核验时注明）：
+- Domain, environment, basis for public and excluded URLs, full inventory or sample
+- Indexing and search evidence source, time, access, or Unverified
 
-| 用例 / URL 或文件 | 检查组与预期 | 实际与差异 | 证据与日期 | 判定与未覆盖 |
+| Case, URL or file | Check and expectation | Observation and difference | Dated evidence | Result and gaps |
 | --- | --- | --- | --- | --- |
-| | | | | |
+|  |  |  |  |  |
 
-SEO 技术检查通过不代表已收录或排名提高；dev 环境预期的禁止索引不算缺陷。
+Technical success cannot prove indexing or rankings. Expected development noindex is valid.
 
-### 9.6 网页性能
+### 9.6 Web performance
 
-- 测量条件（版本、构建、设备、网络 / CPU、缓存、数据量、工具）：
+Record version, build, device, network, CPU, cache, data volume, and tool.
 
-| 用例 / URL / 操作 | 来源（现场观测 / 实验室 / 真实用户）与时间 | 指标、原始值与单位、统计口径 | 判据与来源 | 结果、瓶颈证据与未覆盖 |
+| Case, URL, action | Direct observation, lab, or field source and time | Metric, raw value, unit, aggregation | Criterion and source | Outcome, bottleneck evidence, gaps |
 | --- | --- | --- | --- | --- |
-| | | | | |
+|  |  |  |  |  |
 
-单次值不称为真实用户 p75；TBT 不当作 INP；缺数据不填 0；dev 数据不外推到正式站。
+Never report a single reading as field p75, TBT as INP, missing values as zero, or development data as production results.
 
-### 9.7 页面与内容完整性
+### 9.7 Page and content completeness
 
-按[页面与文案验收](../references/site-content.md)核对进度中的应有清单；缺失模块不能从分母消失。以下为主用例证据明细，不重复统计或维护另一套状态。
+Reconcile the expected inventory under [Site content](../references/site-content.md). Keep missing modules in scope. Reference cases without duplicating counts or statuses.
 
-| 关联用例 | 应有模块与适用依据 | 实际载体 / URL / 角色 / 语言 | 已检查入口与来源 | 实际响应 / 正文 / 恢复结果与证据 | 缺失 / 未核实 / 未覆盖项 |
+| Case | Expected module and basis | Actual location, URL, role, locale | Entries and sources checked | Response, body, recovery and evidence | Missing or unverified items |
 | --- | --- | --- | --- | --- | --- |
-| | | | | | |
+|  |  |  |  |  |  |
 
-### 9.8 全栈文案与语义一致性
+### 9.8 Cross-stack copy and meaning
 
-| 关联用例 | 端 / 模块 / 角色 / 语言 / 状态 | 实际原文与位置 | 预期含义与依据 | 配置 / API / 数据 / 通知或导出对照证据 | 用户影响与未核实项 |
+| Case | Component, module, role, language, state | Actual wording and location | Expected meaning and basis | Comparison with configuration, API, data, notifications, exports | Impact and unknowns |
 | --- | --- | --- | --- | --- | --- |
-| | | | | | |
+|  |  |  |  |  |  |
 
-### 9.9 环境配置与实际生效
+### 9.9 Effective environment configuration
 
-按[环境配置验收](../references/environment-config.md)记录；源码检查、部署核对与运行验证分别说明，敏感值不入报告。
+Use [Environment configuration](../references/environment-config.md). Distinguish source, deployment, and runtime verification. Omit secrets.
 
-| 关联用例 | 环境 / 部署单元 / 当前版本 | 配置项与预期依据 | 已核对来源 / 覆盖 / 回退 / 生效阶段 | 脱敏实际值或归属、证据层级与引用 | 影响 / 未核实项 / 所需支持 |
+| Case | Environment, unit, build | Setting and expectation basis | Sources, overrides, fallback, effective stage | Redacted value or ownership, evidence level and reference | Impact, gaps, support |
 | --- | --- | --- | --- | --- | --- |
-| | | | | | |
+|  |  |  |  |  |  |
 
-## 10. 缺陷复核与回归对照
+## 10. Rechecks and regression
 
-- 复核方式与用户依据、范围与上限：
-- 外部反馈来源、对应环境 / 版本 / 对象 / 时间、原始证据与独立核实范围（未独立核实的转述明确标注）：
+- Recheck method, user instruction, scope, limits
+- External feedback source, environment, build, object, time, original evidence, and independent verification boundary. Label secondhand claims
 
-| 缺陷编号 | 初测结论 | 是否复核 / 依据 | 复核操作 | 结果（已确认 / 未再次复现 / 排除误报 / 证据不足 / 未复核） | 更正与影响 |
+| Defect ID | Initial conclusion | Rechecked and why | Steps | Confirmed, not reproduced again, false positive, insufficient evidence, or unchecked | Correction and impact |
 | --- | --- | --- | --- | --- | --- |
-| | | | | | |
+|  |  |  |  |  |  |
 
-已修复并验证的缺陷（不涉及时写“不涉及”）：
+Verified fixes — record each BUG ID, fix source and build, deployed build proof, retest outcome, evidence, and residual risk, or N/A.
 
-- `BUG-YYYYMMDD-###`：修复来源与版本、运行版本核验、复测结果与证据、剩余风险。
-
-回归基线对照（需要历史比较时）：
-
-| 缺陷编号 | 原状态与复现条件 | 本轮结果（已验证修复 / 仍存在 / 本轮新发现 / 未复测 / 待确认） | 修复版本与运行版本 | 证据或未复测原因 |
+| Baseline ID | Prior status and reproduction conditions | Verified fixed, persists, newly observed, untested, or pending | Fix and running builds | Evidence or reason untested |
 | --- | --- | --- | --- | --- |
-| | | | | |
+|  |  |  |  |  |
 
-本轮未出现不等于已修复；本轮新发现不等于由本次改动引入。
+Absence alone cannot establish a fix. First observation cannot establish when a defect was introduced.
 
-## 11. 未覆盖项与验证限制
+## 11. Gaps and limits
 
-| 关联用例 | 未覆盖的分支或检查 | 原因、依赖与已有证据 | 缺少条件、已请求支持 / 恢复与验证方式 |
+| Cases | Uncovered branch or check | Cause, dependency, evidence | Missing prerequisite, help requested, recovery and verification |
 | --- | --- | --- | --- |
-| | | | |
+|  |  |  |  |
 
-区分真实运行、受控响应、隔离测试与已读取源码事实的结论边界。未知项写“未核实”，禁止猜测原因或结果。
+Separate runtime, controlled responses, isolation tests, and source facts. Mark unknowns Unverified.
 
-## 12. 真实消费与数据恢复
+## 12. Spending and restoration
 
-- 允许 / 禁止的消费、依据与上限：
-- 实际消耗（金额 / 积分 / 次数；未知值注明），明细见进度文件消费台账：
-- 结果未知的操作与核对方式：
-- 不可逆影响（已发出的通知、已扣除的费用等）：
-- 本轮创建与修改的数据、恢复结果、回读层级与证据，明细见进度文件数据变更台账：
-- 冲突与保留的数据及原因：
+- Authorized and prohibited costs, basis and caps
+- Actual amounts, credits, counts, unknowns or None. Link spending ledger
+- Uncertain operations and verification method
+- Irreversible effects including sent messages and charges
+- Created or changed records, restoration outcome, reread depth, evidence, and change ledger
+- Conflicts, retained data, and reasons
 
-未发生消费时写“未发生”。
+## 13. Source analysis when available
 
-## 13. 源码分析（有源码时）
+- Files and call paths
+- Actual transitions and business rules
+- Code findings separate from live results, plus authorized repairs and retests if applicable
 
-- 分析的文件与调用链：
-- 实际状态流转与业务规则：
-- 源码分析与实测结果分别说明；如有授权修复，记录改动范围与回归结果：
+## 14. Statistics
 
-## 14. 统计
+- Actual start, end, time zone, batches, elapsed time calculation, verified wait time
+- Unique total = Passed + Failed + Partial + Blocked + Not run + N/A. Give each count
+- UI controls observed, mapped, executed, and meeting criteria by stable ID. Separate pending and unreachable conditions. Mapping proves neither execution nor passing
+- Rule, transition, permission, and combination coverage with separate denominators, sources, evidence, samples, and gaps
+- Applicable = total minus N/A
+- Execution coverage = applicable cases with actual execution records / applicable cases
+- Complete execution = cases with every applicable assertion executed against criteria with evidence / applicable cases. Even a Failed case needs all assertions for this numerator
+- Acceptance rate = Passed / applicable cases
+- Cases by component, listing IDs. Deduplicate across components for totals
+- Unique defects by Critical, High, Medium, Low, Informational and by unresolved, fixed awaiting verification, verified
+- Separate OBS and SUG counts
 
-- 实际开始 / 结束时间、时区、批次；总历时及计算依据；等待时间（可核实时）：
-- 用例总数（去重）= 通过 + 失败 + 部分覆盖 + 阻塞 + 未执行 + 不适用：
-- 各状态数量：
-- 交互覆盖（UI 范围）：范围内已登记且已观察的元素数、已映射元素数、关联用例已执行 / 达标情况；待核实元素和未触达条件另列。各项分别按稳定编号去重，映射率不冒充执行或通过率，边界未知不称全站覆盖。
-- 规则 / 状态转换 / 权限 / 组合等已声明覆盖口径：各自分母来源、实际证据、抽样与未覆盖项（分母未知不估算，不同口径不相加）：
-- 适用用例数 = 总数 − 不适用：
-- 执行覆盖率 = 本轮有真实执行记录的适用用例 / 适用用例：
-- 完整执行率 = 全部适用断言已执行且有判据和证据的用例数 / 适用用例数（出现确认缺陷即判失败；剩余断言未测时不计入本项分子）：
-- 验收通过率 = 通过 / 适用用例（分母为 0 时写“不适用”）：
-- 各端触达用例数（按编号列示；跨端可重复引用，总计按编号去重）：
-- 缺陷数（按编号去重）：严重 / 高 / 中 / 低 / 提示；未解决 / 已修复待验证 / 已验证：
-- 观察（OBS）与建议（SUG）数量（不计入缺陷）：
+Count parents or children at one level only. Exclude explicit exclusions. Count retests and added evidence once. Remove stale passes needing reruns from current passes. Use N/A for zero denominators and “Not calculated” with a reason for unknown denominators. Document any required user convention.
 
-口径：只统计一个层级（父用例或子用例）；复测与补证不重复计数；明确排除的项不入分母；版本变化后需补测的旧通过不计入当前版本通过数；分母为零时写“不适用”，分母不明时写“未计算”及原因，不估算。用户有统计规范时按其规范并注明。
+## 15. Closeout checklist
 
-## 15. 结束核对
+- [ ] Trace contracts, controls, states, and changes back to cases and evidence. Base totals on agreed scope including pending rules.
+- [ ] Data distinguishes outcomes. Independent expectations support conclusions beyond toasts, successful retries, or ratios.
+- [ ] Confirmed violations imply Failed. Otherwise distinguish Partial, Blocked, and Not run.
+- [ ] Finding IDs and specialist failures match cases. Corrections update titles, severity, summary, flows, ledgers, and retest advice while preserving first evidence.
+- [ ] Separate query errors from job and refund outcomes. State terminal, cost, dependency, and external evidence limits.
+- [ ] Identify verification depth for each claim across page, API, database, and admin.
+- [ ] Recalculate deduplicated statistics from details. Keep unverified assertions visible. Use actual timestamps.
+- [ ] Decide every dimension and map all applicable dimensions to cases.
+- [ ] Verify all four mapping levels. Explain missing controls, points, dynamic regions, and unreachable states. Clicks or mappings alone cannot establish success.
+- [ ] List residual risks without claiming zero risk.
+- [ ] Complete rechecks or list pending decisions.
+- [ ] Verify restoration or document exceptions.
+- [ ] Validate redacted evidence links. Explain any remaining temporary files.
+- [ ] Confirm closure of run-owned groups and tabs, preserve others, and record retained IDs, reasons, and handoff or N/A.
+- [ ] Reconcile expected pages, content, and copy against business meaning. Link gaps to cases or questions.
+- [ ] Record configuration evidence levels and gaps per environment and deployment unit. Require production evidence for production claims.
 
-交付前逐项确认：
+## 16. Evidence and artifacts
 
-- [ ] 已从行为约定、元素 / 状态和数据变化反查遗漏；关键规则 / 风险能追到用例及证据。分母来自约定范围的去重用例，待补规则保留，不能用已执行项反推完整范围。
-- [ ] 测试数据能区分对错、预期有独立依据；未把 UI 成功提示、重试成功或覆盖率当作整体正确的证明。
-- [ ] 关联确认缺陷的用例都是“失败”；无失败但有未完成分支时按执行情况记“部分覆盖”“阻塞”或“未执行”。
-- [ ] 缺陷 / 观察编号引用与内容一致，专项失败已关联用例；结论更正同步到标题、严重程度、摘要、闭环、台账和复测建议，并保留首发记录。
-- [ ] 异步查询异常未被直接当作任务失败或退款异常；终态与费用证据缺口、阻塞依赖及外部反馈的核实边界已写明。
-- [ ] 每个结论写明验证到哪一层（页面 / 接口 / 数据库 / 后台）。
-- [ ] 统计从明细重新计算，跨端引用已去重，尚无证据的断言仍列在对应行；时间来自真实记录。
-- [ ] 维度覆盖核对表每行都有结论，适用维度都有用例。
-- [ ] 四层映射引用有效，范围内无未说明的元素 / 测试点遗漏；动态区域和未触达状态缺口已列出，点击或建立映射不作为通过证据。
-- [ ] 剩余风险已列出，没有写“无风险”。
-- [ ] 复核已完成，或已列出待用户决定的缺陷。
-- [ ] 数据已恢复并回读，或已列出未恢复项和原因。
-- [ ] 证据链接有效且已脱敏；临时文件已清理或说明。
-- [ ] 本轮测试打开的分组 / 标签页已关闭并核实，用户原有及其他会话页面未误关；保留或无法关闭的标识、原因与交接已记录，未新建则写“不涉及”。
-- [ ] 应有页面与内容清单已逐项对照；各端模块文案有语义 / 业务依据；缺失项与未核实项已关联用例或具体待确认问题。
-- [ ] 纳入的环境与部署单元均有配置证据层级和缺口；没有以 dev 通过或源码配置代替 prod 生效结论。
+- Report, agreement, and progress paths and save status
+- Retained redacted evidence
+- Temporary files removed or summarized
+- Browser cleanup verification, retained tabs and reasons
 
-## 16. 证据与产物
-
-- 报告、约定、进度文件的位置与保存状态：
-- 保留的证据位置（已脱敏）：
-- 已清理的临时文件 / 仅保留摘要的证据：
-- 本轮分组 / 标签页关闭结果、核实方式，以及保留 / 未关闭项与原因：
-
-报告不包含凭据或未脱敏的个人信息，不自动上传或发布。
+Keep credentials and unredacted personal data out. Never publish automatically.

@@ -1,239 +1,143 @@
-# 项目分析、用例生成与完成核对
+# Project analysis, case generation, and reconciliation
 
-阶段 2 读第 1–6 节，阶段 3 读第 7–8 节，阶段 6 读第 9 节。产物写入本轮进度文件的“范围分析”部分；已读取源码的事实与运行实测结果分开记录，未核实项不猜测。本文给出的定位表、关键词、示例都是起点，项目有更准确的依据时以项目为准。不把被测项目的路径、账号或模块名写回本技能。
+## 1. Determine scope
 
-## 1. 确定范围类型
-
-| 用户说法 | 范围类型 | 要覆盖什么 | 结论边界 |
-| --- | --- | --- | --- |
-| 测项目 / 全站 / 全流程 / 全面验收 | 项目级 | 实际存在的前台、管理后台、后端、数据，以及贯穿它们的业务流程；完整验收包含应有页面 / 内容与纳入环境的配置 | 必测端和核心链路全部完成，才能说“全栈全流程通过” |
-| 只测 X 模块 / 页面 / 流程 | 指定模块 | X 本身 + 完成 X 必需的跨端依赖（如 X 的后台配置、X 写入的数据） | 只对 X 下结论 |
-| 测这次改动 / 最近提交 | 增量 | 改动映射到的入口、规则、角色、接口、数据，公共组件的实际调用方 | 只对改动影响面下结论 |
-| 复测 BUG-xxx | 缺陷回归 | 原复现步骤 + 修复直接影响的流程 | 未复测的旧缺陷保持“未复测” |
-
-- 需要用户选择范围时，推荐项要符合用户目标；项目级目标不推荐“仅前台”“只看最新提交”，也不把后台描述成额外工作。
-- 用户主动缩小范围后遵从，在约定和结论中写明未纳入的端及影响。
-- 同一仓库里的无关应用不自动纳入。
-- 增量范围先确定比较基线：提交差异、未提交改动和本轮相关的未跟踪文件。不硬编码主分支名称，不只看文件后缀或提交标题，要读差异内容和调用方。
-
-## 2. 盘点各端
-
-| 端 | 要找出 | 主要测试方式 |
+| Request | Include | Limit of the conclusion |
 | --- | --- | --- |
-| 前台 | 用户入口、路由、角色、主要流程 | 真实浏览器交互 |
-| 管理后台 | 菜单、业务页面、角色权限、对应接口 | 真实浏览器交互 + 对前台和数据的影响 |
-| 后端 | 接口、鉴权、校验、状态转换、异步任务、队列、回调、定时任务 | 浏览器网络请求、授权的接口调用、可用日志 |
-| 数据 | 数据模型、关联关系、状态枚举、金额 / 额度字段 | 页面回读、接口回读、授权的数据库只读查询 |
+| Full project or site acceptance | Existing customer, admin, backend, data, expected content, configuration, and workflows | Require every mandatory component and critical handoff for a full-stack pass |
+| Module, page, or flow | Named area and necessary cross-system dependencies | Only that area and verified dependencies |
+| Recent changes | Changed behavior, entries, rules, roles, APIs, data, shared consumers | Actual impact area |
+| Defect regression | Original steps and directly affected workflows | Historical issues without retests remain untested |
 
-- 技术上不存在的端写“不适用 + 依据”（例如纯静态站没有后台）。缺权限、缺地址不能写成“不存在”，要写“阻塞 + 已请求的支持”。
-- 每端记录入口或服务、角色、数据环境、测试方式和缺少条件。
-- 盘点保留业务子系统的职责差异，例如用户业务、内容生产、审核发布、运营配置、自动任务、公共账号与计费。
+For changes establish the requested time or commit range, baseline, current worktree, and actual deployment. Read diffs and callers. Without a reliable baseline, report the comparison gap. For regression find original IDs, evidence, conditions, and fixes.
 
-## 3. 能力盘点
+## 2. Inventory components
 
-### 3.1 有源码时
+- Customer site. Identify routes, roles, and main flows. Verify with real browser actions.
+- Admin. Inspect menus, operations, permissions, and APIs. Check downstream customer and data effects.
+- Backend. Trace authorization, validation, transitions, queues, callbacks, and schedules via observed traffic, approved APIs, and accessible logs.
+- Storage. Identify models, relationships, state enums, money and quota fields. Reread via UI, API, or authorized read-only queries.
 
-先读项目规范和架构文档（README、CLAUDE.md、AGENTS.md、docs/），再按下表定位。表格是常见位置，项目结构不同时以实际为准。
+For each, record entry, environment, responsibility, role, method, scope basis, and missing access. Ask for missing prerequisites. Explain nonexistent components separately from user exclusions and inaccessible targets.
 
-| 技术栈 | 页面路由 | 接口 | 数据模型 |
-| --- | --- | --- | --- |
-| Next.js App Router | `app/**/page.*`、`app/**/layout.*` | `app/**/route.*`、Server Actions（`"use server"`） | `prisma/schema.prisma`、`drizzle/`、ORM 模型目录 |
-| Next.js Pages Router | `pages/**` | `pages/api/**` | 同上 |
-| Nuxt | `pages/**`、`app/pages/**` | `server/api/**`、`server/routes/**` | 同上 |
-| Vue + vue-router | `src/router/**` 中的 routes | `src/api/**`、`src/services/**`、请求封装实例 | 后端项目 |
-| React + react-router | `createBrowserRouter`、`<Route` 定义处 | 同上 | 后端项目 |
-| Angular | `app.routes.ts`、`*-routing.module.ts` | `*.service.ts` 中的 HttpClient 调用 | 后端项目 |
-| Express / Koa / NestJS | `app.get(`、`router.`、`@Controller` | 同左 | 模型 / 实体目录、迁移文件 |
-| Django / Flask / FastAPI | `urls.py`、`@app.route`、`@router.get` | views、路由函数 | `models.py`、迁移文件 |
-| Laravel | `routes/web.php`、`routes/api.php` | Controllers | `database/migrations` |
-| Spring | `@RequestMapping`、`@GetMapping` 等 | Controller / Service | Entity、迁移脚本 |
-| Rails | `config/routes.rb` | controllers | `db/schema.rb` |
-| Go（gin / echo 等） | `r.GET(`、`e.POST(` | handler | 模型、迁移文件 |
+## 3. Discover capabilities
 
-可按项目语言调整的搜索关键词：
+### 3.1 With source
 
-- 后台菜单：`menu`、`sidebar`、`nav`、`admin`、`dashboard`
-- 权限：`role`、`permission`、`auth`、`guard`、`middleware`、`isAdmin`
-- 状态：`status`、`state`、`enum`、`STATUS_`、`pending`、`approved`、`published`
-- 计费：`credit`、`point`、`balance`、`quota`、`price`、`charge`、`billing`、`payment`、`order`
-- 异步：`queue`、`job`、`worker`、`cron`、`task`、`webhook`、`callback`、`poll`
-- 外部发送：`mail`、`sms`、`notify`、`push`
+Follow project conventions first. Use these starting points.
 
-注意：
+| Stack | Page and service entry points | Data definitions |
+| --- | --- | --- |
+| Next.js App Router | `app/**/page.*`, layouts, route handlers, Server Actions | Prisma schema, Drizzle, ORM models |
+| Next.js Pages Router | `pages/**`, `pages/api/**` | ORM models |
+| Nuxt | `pages/**`, `app/pages/**`, `server/api/**`, `server/routes/**` | ORM models |
+| Vue or React | Router definitions, `createBrowserRouter`, route components, API clients and service wrappers | Backend project |
+| Angular | `app.routes.ts`, routing modules, HttpClient services | Backend project |
+| Express, Koa, NestJS | Route registrations, routers, controllers | Models, entities, migrations |
+| Django, Flask, FastAPI | `urls.py`, route decorators, views | `models.py`, migrations |
+| Laravel | Web and API routes, controllers | Database migrations |
+| Spring | Request mappings, controllers, services | Entities and migrations |
+| Rails | `config/routes.rb`, controllers | `db/schema.rb` |
+| Go | Router method registrations and handlers | Models and migrations |
 
-- 目录列表、文件数、搜索命中只是线索。判断行为要读实现和调用方；输出被截断时缩小范围分批读完。
-- 去掉别名、重定向、代理生成的重复入口，但保留映射关系。
-- 名称相同不代表同一链路。例如后台“管理用户生成记录”和“生产 / 审核素材”可能是两套接口和服务。
+Search project terminology for menus, sidebars, dashboards, roles, guards, middleware, states, status enums, credits, balances, quotas, charging, orders, workers, jobs, webhooks, polls, notifications, and outbound messages. Read implementations and callers in manageable sections. Preserve alias, redirect, and proxy mappings while deduplicating. Similar names can conceal different services, such as reviewing assets versus managing generation history.
 
-### 3.2 没有源码时（黑盒）
+### 3.2 Without source
 
-- 从导航、菜单、页脚、站点地图逐个访问，记录所有可达入口。
-- 从浏览器网络请求整理接口清单：方法、路径、关键参数、响应字段。
-- 用需求文档、接口文档、Demo 补充页面上看不到的能力。
-- 在报告中注明：内部实现、未暴露的分支、后台任务无法直接验证。
+Visit authorized navigation, menus, footers, and sitemap entries. Inventory observed methods, paths, key parameters, and response fields. Supplement with requirements, API docs, and demos. Identify limits around internals, hidden branches, and background jobs.
 
-### 3.3 能力清单
+### 3.3 Capability inventory
 
-写入进度文件，每行一项能力：
+Assign a stable ID. Record behavioral contract, component, customer or admin entry, API or task, object and state, type, decision and basis, and linked cases. Use one or more A–O codes from [Test dimensions](test-dimensions.md). Follow [Test design](test-design.md) §1.1 for expectations and sources. Link call paths, states, permissions, and outcomes. Retain unvisited entries. Obtain agreement before narrowing requested scope.
 
-| 能力编号 | 能力 | 端 | 页面 / 后台入口 | 接口 / 任务 | 数据对象与状态 | 功能类型 | 纳入 / 排除 / 不适用 + 依据 |
-| --- | --- | --- | --- | --- | --- | --- | --- |
+### 3.4 Content and configuration
 
-功能类型使用[测试维度](test-dimensions.md)的代码 A–O，一项能力可以有多个。每项能力按[用例设计与深度](test-design.md)第 1.1 节写简要行为约定及依据，引用已有链路 / 状态 / 权限 / 闭环记录，不能只写功能名。盘点发现但尚未访问的入口也要保留并写明归属，不能只挑方便测试的页面，把其他已发现能力写成“非纳入”。缩减用户要求的范围要先确认。
+Compare requirements and actual business with routes, CMS, menus, footer, and contextual entries under [Site content](site-content.md). Include absent required pages, error handling, policy and help modules. Link missing content to cases. Ask concrete questions where applicability is unclear. Trace wording through backend fields, APIs, UI, messages, and exports.
 
-### 3.4 页面完整性、文案与环境配置
+For full acceptance or configuration scope build an environment × deployment unit × setting matrix under [Environment configuration](environment-config.md). Separate source, deployment, and runtime. Keep inaccessible staging and production in scope.
 
-- 网页范围按[页面与文案验收](site-content.md)对照需求、实际业务、路由 / CMS、导航 / 页脚和场景入口，建立应有页面与内容清单，包括适用的异常页、政策和支持模块；只有既有路由清单不足以发现缺失页面。缺失但应纳入的模块仍关联用例，依据不足时列具体待确认问题。
-- 全栈文案沿配置 / 数据字段 / 后端状态或错误码 → 前台 / 后台展示 → 通知 / 导出核对，逐模块记录角色、状态、语言与语义依据，不用首页检查代表所有模块。
-- 项目级完整验收及配置相关范围按[环境配置验收](environment-config.md)建立环境 × 部署单元 × 配置项矩阵，区分源码、部署和运行证据；纳入范围但无访问权的 prod / pre 等环境保留缺口。
+### 3.5 Controls
 
-### 3.5 交互元素与功能归属
+Use [UI review](ui-review.md) §§1.1–1.2 on actual pages. Link stable IDs to capabilities, regions, roles, states, conditions, evidence, and unknowns. Refresh the inventory after menus, dialogs, and tab changes. Discovery grants no permission to act.
 
-UI 范围按[UI 审查](ui-review.md)第 1.1–1.2 节在真实页面枚举元素并写入进度清单。复用能力编号关联稳定元素编号，记录页面 / 区域、角色、状态、出现条件、观察证据及未知项；不能仅从路由或源码推定全部控件。菜单 / 弹窗 / Tab 等状态变化后持续补录，操作授权限制照常适用。
+## 4. Critical call paths and branches
 
-## 4. 核心调用链与分支
+Trace core, changed, monetary, and permission-sensitive paths until expectations are clear.
 
-对核心闭环、本次变更、涉及钱和权限的流程，追到能写出明确预期为止：
+**Entry → event and client wrapper → route and method → authorization and validation → service branch → data change → job or admin action → visible result**
 
-**入口（页面 / 按钮）→ 事件处理 / 请求封装 → 路由与方法 → 鉴权和校验 → 服务与关键分支 → 数据 / 状态变化 → 异步终态或后台操作 → 用户可见结果**
+Record source locations, ID propagation, branch conditions including parameters, mode, state, configuration, and task type, success and failure signals, and costs. Existing tests suggest boundaries. Prove branch execution using same-object requests, task types, distinguishing behavior, logs, or rereads. Preserve gaps rather than inferring from names.
 
-每条链路记录：关键源码位置（文件:行）、对象 ID 如何传递、进入各分支的条件（参数、模式、状态、配置、任务类型）、成功信号、失败信号、费用影响。既有自动化测试可帮助发现边界，但测试存在或通过不等于真实浏览器已覆盖。
+Read every caller for list, detail, modal, share, and other entries. Separate cases for differing parameters, permissions, or upstream services. For changes map each behavior to triggers, cases, and observed runtime proof.
 
-- 判定“某分支已实测”需要同一对象的实际请求、任务类型、分支特征、日志或回读证据。前台一个流程成功，不能证明后台另一个服务或复用分支也执行了；看不到关键环节时保留证据缺口，不凭函数名补齐链路。
-- 同一能力有多个入口（列表、详情、弹窗、分享页等）时，逐个读调用方。参数适配、权限、上游服务不同就分别建用例；只有同契约、同实现、同状态规则才可以抽样，并写明抽样依据。
-- 增量测试逐项建立“变更行为 → 触发入口与条件 → 用例 → 运行证据”。
+## 5. End-to-end workflows
 
-## 5. 业务流程闭环
+Define the initiating role, conditions, object, transitions, handoffs, beneficiary, usable outcome, prohibited effects, and expected failure, cancellation, or withdrawal. Track one ID and related IDs across steps. Record actor, prior state, action, expectation, actual state, and reread proof.
 
-闭环按用户的最终目标定义，不以某个页面或接口成功为终点。每条核心流程写清：
+Check counts, money, units, ownership, linked records, benefits, and uniqueness. Distinguish acceptance, processing, completion, and consumer availability. Respect callback, cache, and distribution windows. Reread the same object. Leave unresolved results unknown. For publication trace public content, internal links, and sitemap under [SEO and performance](seo-performance.md).
 
-- 谁（角色）在什么条件下发起；
-- 哪个业务对象，经过哪些状态，在哪些端之间交接；
-- 谁最终得到什么可用结果；
-- 不应发生的副作用（重复扣费、重复建单、数据串号等）；
-- 失败、取消、撤回后的预期结果。
+Test applicable recovery and reentry within permissions. Cleanup cannot establish compensation or refund. Avoid inventing missing stages. For example, a membership purchase needs a pending order, successful payment, paid state, active benefits, unlocked features, matching admin amounts and ledger or invoice where applicable. Merely opening checkout proves one step.
 
-执行时：
+Record the exact break, upstream and downstream effects, and independent work. Require evidence for every necessary step and invariant.
 
-- 用**同一个对象**和可追溯的 ID 贯穿全部步骤，记录每步的前置状态、动作、预期 / 实际状态、执行主体和回读证据。不同对象的成功不能拼成一条链路。
-- 核对不变量：数量、金额与单位、对象归属、关联记录、额度 / 权益、重复操作的唯一性。页面提示成功但权益未生效、产物不可用或关联记录错误，闭环仍是失败或未完成。
-- 分别判定“请求已接受 / 处理中 / 业务完成 / 使用端可用”。异步、回调、缓存、公开内容传播有等待窗口时，按窗口查原对象；超出窗口仍不确定就记“未知”和待办，不推定终态。公开发布还要关联前台、站内链接和 sitemap 的变化，见[SEO 与性能](seo-performance.md)。
-- 在授权内覆盖实际存在的失败、撤回 / 取消、恢复和重入路径。测试数据清理是独立的收尾动作，不能用“已清理”证明业务补偿或退款成功。
-- 不强加项目不存在的环节（如没有支付或审核就不建对应步骤）。
+## 6. States, permissions, and data
 
-示例（通用结构，按项目替换）：
+### 6.1 State table
 
-> 用户购买会员 → 订单“待支付” → 支付成功 → 订单“已支付” → 权益生效（前台显示会员、功能解锁）→ 后台订单可查且金额一致 → 消费记录 / 发票正确。
-> “支付页能打开”“订单列表有数据”各自成功，都不等于这个闭环通过。
+Map current state, action, role, precondition, permission, target state, visibility, and case ID. Include valid transitions and important refusals. Verify rejected transitions preserve state.
 
-某一段受阻时标明断点、上下游影响和仍可继续的独立测试；只有全部必要环节和不变量都有证据，才判该闭环通过。
+### 6.2 Permission matrix
 
-## 6. 状态表、权限矩阵与测试数据
+For each action compare signed-out users, owners, other authorized test identities, admins, and custom roles. Separate visibility from actual enforcement and data effects.
 
-### 6.1 状态表（对象有状态字段时）
+### 6.3 Test data
 
-从枚举或状态字段整理：
+- Prepare enough distinct samples for multiple pages, ties, different sort values, ownership, roles, and state combinations.
+- Reuse approved fixtures first. Create the minimum missing records via normal flows using project naming or `QA-YYYYMMDD-NNN`. Protect and recheck non-target records.
+- Before batches or imports identify downstream jobs, external calls, and costs. Ask when effects cannot be bounded. Avoid wasteful paid data creation. Direct database writes require separate permission.
+- Retain blocked scenarios. Ask for suitable objects, restoration baselines, or missing permissions. Compare approved cap, actual usage, and next cost. Never spend merely to consume a budget.
 
-| 当前状态 | 动作 | 执行角色 | 是否允许 | 目标状态 | 前台可见性 | 用例编号 |
-| --- | --- | --- | --- | --- | --- | --- |
+## 7. Generate cases
 
-每条允许的转换至少一个用例；关键的禁止转换（如已发布直接物理删除、未支付直接发货）也要测。
+### 7.1 Procedure
 
-枚举或 schema 只说明“有哪些状态”，转换规则要找**写入状态的代码**：搜索状态字段的赋值和更新（如 `status:`、`.status =`、`setStatus`、`update(` 中带状态字段的调用），常见位置是服务层、接口处理函数、Server Action、异步任务处理器、支付 / 回调处理、数据库触发器。逐个读这些位置的前置条件判断，才能写出“允许 / 拒绝”的预期。
+Read [Test design](test-design.md) §3.1 to derive points from behavioral differences. Apply [Test dimensions](test-dimensions.md) per capability. Explain N/A once per type. Add X1–X9, key state and permission cells, and feature → control → point → case links. Allow collaborating controls and multiple cases. Explain noninteractive N/A. Give each critical workflow an end-to-end case with child steps as useful. Add domain, history, and change risks. Record priority, permission, method, representative data, and required depth.
 
-### 6.2 权限矩阵（有多个角色时）
+### 7.2 Case format
 
-| 能力 / 操作 | 未登录 | 普通用户 | 他人的对象 | 管理员 | 其他角色 |
-| --- | --- | --- | --- | --- | --- |
+Use a stable ID, component, priority, role, object, data, state, action, expected observable outcome, basis, completion signal, and dependencies. Split independently failing rules. Examples assume a matching contract.
 
-每格写预期（允许 / 拒绝 / 隐藏），选关键格建用例。只用授权的测试身份；缺某个角色时请求支持，不能用管理员正向操作代替权限覆盖。
+- TC-ORD-001. Filter by Paid. Expect only paid orders and the same count as the equivalent admin query.
+- TC-AUTH-002. Invalid test login gives a generic error without redirect or account disclosure.
+- TC-UP-004. With a 10 MB limit, reject an 11 MB image with clear guidance and no upload or explicit server rejection.
+- TC-REV-003. An admin rejects a pending asset with a reason. The author sees the reason and the asset stays off public lists.
 
-### 6.3 测试数据准备
+### 7.3 Default priorities
 
-- 先列每组场景需要的数据：数量（分页要超过每页条数，准备首页与末页）、状态、归属、能区分结果的字段值（排序要有不同值）。
-- 优先复用合适的已有测试数据；不够时在授权内通过正常业务入口最少量创建。
-- 本轮创建的数据使用可识别的命名，如 `QA测试-YYYYMMDD-序号`；项目有命名规范时沿用。
-- 写入前记录需要保护的非目标对象，执行后核对未被改动。
-- 使用批量 / 导入前追踪其自动任务、外部调用和费用副作用，无法约束时先请求支持。
-- 不为凑数据做无价值的付费生成；未单独授权不直接写库造数。
-- 缺数据、权限或额度的场景保留在清单中并请求最小支持。已有写权限但缺可用对象或恢复基线时，主动请求指定测试对象或恢复条件，不以“担心残留”直接跳过。
-- 额度相关：比较已批上限、实际消耗和下一步成本。已有额度不代表必须花完，也不能把尚有额度写成需要追加授权。
+- P0. Critical outcomes, sessions, money, benefits, ownership, access, and core changed paths including high-impact boundaries and exceptions.
+- P1. Main failure paths, admin operations, direct dependencies, and principal shared callers.
+- P2. Verified low-impact details. UI, copy, rare cases, and boundaries are not automatically low priority.
 
-## 7. 生成用例
+### 7.4 Sampling and consolidation
 
-### 7.1 步骤
+Sample only equivalent implementation, rule, and consequence. State represented and omitted differences. Keep distinct billing, authorization, state, data, and implementation paths separate. Individual verification requests require individual records. Map meaningful rule groups without mechanically taking every combination. Count either parent or child cases. Any confirmed child violation fails its parent. Unfinished branches preclude a pass.
 
-1. 先读[用例设计与深度](test-design.md)，按第 3.1 节从规则和行为差异推导测试点，再选择方法；再对能力清单每一行，打开[测试维度](test-dimensions.md)中其功能类型的检查点。
-2. 逐个判断：适用 → 落到具体对象写成用例；不适用 → 跳过，在类型层面写一次原因即可。
-3. 叠加横切维度 X1–X9。
-4. 把状态表、权限矩阵中的关键格转成用例；结合元素清单，在报告建立功能点 → 元素 → 测试点（规则及预期依据）→ 用例映射。一个测试点可覆盖多个协作元素或拆成多条用例，非交互能力注明元素不适用。
-5. 每条核心闭环建一条端到端用例，可用子编号对应各步骤。
-6. 从需求、业务规则、历史缺陷、本次变更推导项目特有风险，补充清单外的用例。
-7. 根据实际失败后果标优先级和授权依赖；建立规则 / 风险 → 方法与代表数据 → 用例映射及关键能力目标检查面。已有状态表 / 权限矩阵可直接引用，不重复维护。
+## 8. Readiness checks
 
-### 7.2 用例写法
+Progress should contain components, capabilities, paths, workflows, and applicable state, permission, data, content, configuration, and control inventories including unreachable states. The report needs mappings, cases, and dimension decisions.
 
-编号建议 `TC-<模块缩写>-<三位序号>`，如 `TC-ORD-007`；同一用例的不同分支用子编号 `TC-ORD-007a`。项目已有编号规则时沿用。编号分配后不再改动，复测和补证沿用原编号。
+Trace each included capability to cases. Verify independent criteria, risks, and target depth under [Test design](test-design.md). Include submit, effect, error, and recovery beyond page loads. Check previous analysis against the implementation. Cite completed artifacts and name unfinished areas. Execute ready independent flows while filling gaps.
 
-每条用例包含：
+## 9. Completion and consistency
 
-- **前置**：角色、数据、状态。
-- **操作**：具体到页面和控件。
-- **预期**：可观察、可判定的通过标准（页面显示什么、请求返回什么、数据变成什么），引用契约 / 规则依据，注明观察位置与完成信号；不能用实际结果反填预期。
-- **授权依赖**：是否涉及消费、写数据、对外发送。
+Stop only on agreed completion, user stop, run-wide budget or deadline, or unresolved prerequisites after asking. Local caps pause related spending only. Continue large projects in batches. No new bugs, one success, self-imposed counts, or context pressure cannot establish completion. Distinguish a finished run from passing scope and residual risk.
 
-| 不合格 | 合格 |
-| --- | --- |
-| 订单页面正常 | TC-ORD-001 普通用户在订单列表按“已支付”筛选 → 仅显示已支付订单，总数与后台同条件查询一致 |
-| 测试登录 | TC-AUTH-002 输入错误密码登录 → 提示“账号或密码错误”，不跳转，不暴露账号是否存在 |
-| 检查上传 | TC-UP-004 上传 11 MB 图片（限制 10 MB）→ 前端拦截并提示大小限制；无上传请求，或后端返回明确错误 |
-| 后台审核功能 | TC-REV-003 管理员驳回待审核素材并填写原因 → 状态变“已驳回”，作者在前台看到驳回原因，素材不在公开列表 |
-
-### 7.3 优先级（项目未定义时的默认）
-
-| 级别 | 包含 |
-| --- | --- |
-| P0 | 核心业务闭环、登录与会话、涉及钱 / 积分 / 权益、数据安全与越权、本次变更的核心路径；影响这些后果的边界与异常同样优先 |
-| P1 | 主要功能的异常分支、后台主要操作、本次变更的直接依赖、公共组件的主要调用方 |
-| P2 | 已核实影响较小的次要功能或细节；边界、低频、UI 或文案本身不是降为 P2 的依据 |
-
-执行顺序一般为 P0 → P1 → P2，可按依赖关系调整；写明实际影响与排序理由，无数据不编造故障概率。冒烟按测试维度第 3 节选择，不把冒烟的取舍套到完整验收。
-
-### 7.4 合并与抽样
-
-- 同一实现、同一规则、同一后果的输入可以用等价类代表，写明代表了哪些、没覆盖哪些差异。
-- 不同费用、鉴权、状态分支、数据后果、实现链路不能合并，即使页面看起来相似。
-- 要求逐项实测的功能、入口或角色分别保留执行记录；同类样本的结果只标注其代表范围，不计作其他项已实测。
-- 不机械展开全部字段组合，但每个有业务意义的规则组都要能定位到用例。一句笼统的“异常场景未测”不能把所有异常藏到分母之外。
-- 统计只选一个层级（父用例或子用例），不重复计数。父用例任一适用子分支确认失败时总体为失败；无失败但存在未测分支时，按实际执行情况记部分覆盖、阻塞或未执行，不得判通过。
-
-## 8. 开始实测前的分析门禁
-
-进度文件中应有：各端清单、能力清单、核心调用链、业务闭环定义，以及适用的状态表 / 权限矩阵 / 数据准备。网页范围应有应有页面 / 内容清单；配置范围应有环境配置矩阵。UI 范围应有交互元素覆盖清单及未触达条件。报告中应有四层映射、用例表和维度覆盖核对表。
-
-自查：
-
-- 每项纳入的能力能追到用例，或有排除 / 不适用依据；关键规则 / 风险有设计映射、独立预期依据和目标深度，见[用例设计与深度](test-design.md)。
-- 用例包含提交、生效、错误、恢复等动作，不只是“查看”“加载”。若检查项只有“配置查看”“审核页加载”，回到实现核对是否漏了独立动作。
-- 之前的分析或协作结果只是输入，仍需对照实际实现核对。
-- 分析写“已完成”时引用具体产物章节；没分析清楚的标“待分析”。
-
-已分析清楚的独立流程可以先执行，其他分析继续进行，不必等全部读完。执行中发现范围内遗漏的能力或分支，补充后继续，不因原清单短就收尾。
-
-## 9. 结束条件与报告一致性
-
-**可以结束**：约定范围全部执行 / 用户要求停止 / 达到约定预算或时限 / 剩余项经请求仍无法满足。只剩受阻项时说明缺口与待办；局部额度用完只停消费相关用例。
-
-**不能作为结束理由**：没有新 bug、跑通一次正向、达到自定的数量或时长、上下文快满。大项目按业务子系统分批推进，交付进行中的阶段报告后接续。用户限定了时间就遵守时限，并交付边界。“本轮执行完成”“范围全部通过”“风险全部排除”是三个不同的结论。
-
-交付前逐项核对并修正：
-
-1. **范围分母**：来自去重后的约定用例清单，不能用“实际访问过的页面”反推分母。路由分组、别名、抽样要说明口径。
-2. **状态与缺陷**：逐个检查 BUG / OBS 引用确实指向同一问题；每项确认缺陷和专项失败必须关联原用例或补充用例。关联确认缺陷的用例是“失败”；无失败但有未完成分支时按执行情况记“部分覆盖”“阻塞”或“未执行”，不能只在附录注明就把整条链路判通过。
-3. **证据层级**：页面、接口、数据库、后台分别写清验证到哪一层。前台出现卡片不能证明后台审核或数据库已核查。
-4. **统计与时间**：从用例明细重新计算，按用例编号去重求总计；同一闭环涉及多端时，各端引用同一编号，分端触达数可重叠；适用层状态与总体状态一致。起止时间来自真实记录，注明时区；区分总历时、等待时间和可核实的执行时间，记录不足就写明，不估算。
-5. **剩余风险**：重要分支、角色或证据未覆盖时列为风险，不写“无风险”。待支持的事项写明已提问题和答复状态。聊天中看过的截图不能当作已保存的证据文件。
-6. **维度与专项**：维度覆盖核对表每行有结论；闭环有同对象连续证据和不变量结果；页面完整性、跨端文案、环境配置、SEO、性能、安全等专项检查关联到用例且不重复计数；缺失页面和未核实的生产配置不能从范围分母中消失。
-7. **深度与判据**：按[用例设计与深度](test-design.md)第 7 节从规则、状态和数据变化反查遗漏，并记录待补动作；对照关键能力的目标检查面与实际证据；只有可达 / 可操作不能证明规则与闭环。抽样、组合强度、规则 / 状态 / 权限覆盖分别说明；分母未知不估算。
-8. **元素与映射**：核对功能点、元素、测试点、用例引用；已发现但无测试点的元素、无用例的测试点必须补齐或写具体缺口，不能只因没有执行而排除。未触达条件不得宣称全量枚举完成。
-9. **复核交接**：更正结论已按[缺陷定位](defect-diagnosis.md)第 11 节同步到摘要、闭环、台账和复测建议；不能只保证计数相加正确而保留状态矛盾。已按约定完成复核，或列出待用户决定的缺陷、操作和所需额度；未复核不记为已复核，复核不等于修复。
+1. Derive totals from agreed deduplicated cases. Document aliases, groupings, and sampling.
+2. Match BUG and OBS links. Link specialist failures to cases. Confirmed violations mean Failed. Other incomplete cases remain Partial, Blocked, or Not run.
+3. Specify actual UI, API, admin, and database proof separately.
+4. Recalculate totals by ID. Component counts may overlap. Check layers against overall results. Use timestamped elapsed, waiting, and verified active times only.
+5. Record risks, support requests and answers, and unavailable evidence. Chat-only captures are not saved files.
+6. Decide each dimension. Require same-object evidence and invariants. Count each case once. Keep missing pages and inaccessible production settings visible.
+7. Use [Test design](test-design.md) §7 to trace rules, states, and changes backward. Separate sampling and coverage measures. Never estimate unknown denominators.
+8. Validate all four mapping levels. Fill or explain missing links and unreached conditions.
+9. Apply [Defect diagnosis](defect-diagnosis.md) §11 corrections throughout. Record completed rechecks and outstanding IDs, actions, and costs. Rechecks alone never establish a repair.

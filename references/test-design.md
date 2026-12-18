@@ -1,148 +1,106 @@
-# 风险、用例设计与测试深度
+# Risk, case design, and verification depth
 
-阶段 2 读取第 0–1 节（含 1.1），阶段 3 读取第 2–5 节（含 3.1），阶段 4 读取第 6–7 节并按需复查判据，阶段 6 用第 7 节核对覆盖缺口。本文在既有功能检查点之上补充“如何展开、怎样证明”，不重建维度目录，不扩大约定业务范围或操作授权。阶段与编号是脚手架，强模型可在授权内采用更深入的方法；清单不是上限。
+## 0. Rules and guidance
 
-## 0. 使用原则：底线 + 脚手架
+Honor the operating boundaries, canonical statuses, evidence limits, authorizations, and required artifacts for every project. Adapt methods, order, examples, questions, and template details to the project. Work on independent paths as they become ready. Preserve required evidence before drawing conclusions.
 
-本技能分两类内容，使用方式不同：
+- Judge depth by rules, complete workflows, and runtime evidence under [verification depth](test-design.md) §5. Time, screenshots, case counts, and code coverage alone are insufficient.
+- Iterate from contract to differences, cases, expected and actual effects, gaps, and next checks under [design guidance](test-design.md) §§1.1, 3.1, and 7. Save the basis and artifacts concisely.
+- Add domain risks such as reconciliation, privacy rules, or concurrent edits where applicable. A request for depth does not authorize costly or invasive actions. In doubt consult [SKILL.md](../SKILL.md), the stage guide, and the relevant specialist reference.
 
-| 类别 | 包含 | 怎么用 |
+## 1. Establish a factual basis
+
+Extract testable expectations from requirements, API contracts, designs, demos, and confirmed rules. Source reveals implementation paths. Check correctness independently. Assign stable IDs to critical rules, transitions, permission cells, and risks. Connect them to capabilities and cases. Progress holds design evidence. The report owns case definitions and results.
+
+Separate the rule, observation, and diagnosis. A question worth testing is not yet a defect.
+
+### 1.1 Define the behavior
+
+For each capability identify the actor, starting conditions, input, rules, transitions, usable outcome, affected objects, and invariants. Cite sources and open questions. For static content specify audience, content, and display conditions.
+
+Summarize in the capability inventory or link existing requirements. Reference paths, state tables, permissions, and workflow definitions. Record conflicting evidence. Distinguish success, refusal, and incomplete processing using named views, services, or objects. Ask precise questions where rules are unclear. Continue independent work without substituting familiar product conventions for project requirements.
+
+## 2. Prioritize consequences
+
+Record known facts, affected parties, failure impact, and priority rationale. Use available production frequency and incident data. Avoid invented probabilities, losses, or scores.
+
+Prioritize money, benefits, identity, permissions, ownership, and irreversible changes. Relevant boundaries and exceptions may be P0. Adjust for changed paths and service dependencies. Wording or layout that causes mistaken payment can be high priority. Ordering work never silently reduces scope. Preserve time and budget gaps.
+
+## 3. Methods and expected records
+
+| Situation | Method | Record |
 | --- | --- | --- |
-| **底线**（必须遵守） | 「红线」、「状态定义」、证据层级、授权规则、产物门禁 | 任何模型、任何项目都不能突破；门禁只检查“产物有没有、结论可不可靠”，不规定先后顺序和具体方法 |
-| **脚手架**（参考工具） | 阶段步骤、检查点清单、技术栈定位表、提问话术、示例、常见错误、模板字段 | 是**下限参考，不是上限**。用于减少常见遗漏；有更好的方法、更深的测试、清单外的项目风险，直接采用并记录依据。模板字段可按项目增删，必要内容不能缺 |
+| Valid and invalid classes | Equivalence partitioning | Representative values and rationale for valid, missing, and malformed classes |
+| Quantity, amount, length, or time limit | Boundary values | Units, inclusive or exclusive rules, boundary and adjacent representable values using correct precision and time zone |
+| Outcomes depend on multiple conditions | Decision table | Conditions, feasible combinations, actions, and reasons for unreachable or irrelevant combinations |
+| Lifecycle | State transitions | State, event, guard, next state or refusal, and unchanged state on rejection |
+| Role or ownership | Permission matrix | Identity, ownership, action, allow or deny, enforcement and data effects |
+| Many interacting parameters | Combinatorial tests | Factors, values, constraints, achieved strength, and explicit high-risk combinations beyond pairwise |
+| Repeatable or interrupted sequence | Workflow and exploration | Skips, reentry, repetition, Back, refresh, cancellation, and allowed side effects |
+| Important readable code branch | Source-assisted design | Condition, triggering entry, distinguishing observation, and runtime proof of actual execution |
 
-- 测试深度按规则、闭环与运行证据判定，详见[用例设计与深度](test-design.md)；不以小时数、截图数、用例数或代码覆盖率代替。专项工具和高影响操作不会因“深入测试”自动获得授权。
-- 分析与执行围绕“行为约定 → 可判定差异 → 用例与预期 → 实际后果 → 缺口与下一步”持续迭代，具体见[用例设计与深度](test-design.md)第 1.1、3.1、7 节；保留必要的依据和产物，不要求输出冗长思考过程。
-- 阶段可以重叠、并行或调整顺序（例如已分析清楚的流程先执行），只要进入结论前各门禁的产物齐全。
-- 检查点清单覆盖常见网站功能；项目有领域特有的风险（如医疗数据合规、金融对账、实时协作冲突）时，按同样的格式补充用例，不受清单限制。
-- 拿不准时，查[技能入口](../SKILL.md)的红线与状态定义、当前阶段的易遗漏项，再查对应参考文件。
+See [ISTQB CTFL 4.0.1](https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf) and [NIST combinatorial testing](https://www.nist.gov/programs-projects/combinatorial-testing). Examples and template mappings are adaptations.
 
-## 1. 从事实建立测试依据
+### 3.1 Derive points from differences
 
-- 从需求、接口契约、设计 / Demo、已确认业务规则提取可判定的预期；源码帮助发现实现路径，不能独自证明实现符合需求。规则不明时列待确认问题，不猜答案。
-- 为关键规则、状态转换、权限格和风险分配稳定标识（沿用项目编号即可），关联已有能力编号和用例编号。进度保存设计依据，报告保存唯一一份用例定义与状态。
-- 规则、实际结果和根因分开：提出“需要核查什么”是设计测试，不等于发现缺陷。缺少证据不写原因或影响已确认。
+1. List relevant inputs, initial data, roles, ownership, object states, entry paths, configuration, and dependencies. Keep uncertain factors separate. Avoid indiscriminate combinations.
+2. Identify expected differences across allowed and denied, either side of boundaries, empty and populated, targets and non-targets, success and failure. Preserve distinct cost, permission, and data effects.
+3. Ask one independently decidable question per point. Specify its basis and where to observe it. Split “button works” into parameters, target, persistence, and other independently failing rules. Link child steps to workflow cases.
+4. Choose data and actions that discriminate outcomes. Map rules, controls, and conditions. Reuse steps for repeated rows while preserving differences between roles, entries, and states. Explain what sampling excludes.
+5. Apply §7 after discovering rules, states, or dependencies. Propose scope extensions separately. Keep unauthorized high-impact operations Blocked.
 
-### 1.1 先说明功能如何成立
+For a filter that must also constrain exports, verify defaults, option-to-parameter mapping, matching and nonmatching records, empty results, switching, clearing, and exported contents separately. Add pagination and role differences only when applicable.
 
-对范围内每项能力，先形成可检查的行为约定：**谁在什么条件下，提供什么输入，经哪些规则和状态变化，得到什么可用结果，影响哪些对象，以及哪些内容应保持不变**。记录依据和未确认项；静态展示功能按其内容、受众和展示条件说明，不强加数据写入或异步环节。
+## 4. Assertions that detect errors
 
-- 在进度的能力清单中写简要约定或引用已有需求；细节引用既有调用链、状态表、权限矩阵和闭环定义，不另建同义清单。源码、页面或需求不一致时记录冲突，不任选一个作正确答案。
-- 追到能够区分成功、拒绝、未完成，并说明结果由哪个页面 / 服务 / 数据对象证明。只知道路由、按钮名或接口名不算已理解该能力。
-- 区分明确规则、已观察事实和待确认问题。缺少规则时提出最小具体问题，并继续不依赖该规则的测试；不能把模型熟悉的产品习惯写成当前项目契约。
+Record object, version, prerequisites, actions, expectation and source, observation point, completion signal, permissions, and rule or method IDs.
 
-## 2. 按风险排序，不按测试类型降级
+- Vary sort keys, include positive and negative matches, and choose distinguishable objects. Capture baselines before asserting a change.
+- Avoid circular proof. Copying the actual response into the expected value cannot validate that response.
+- Compare feedback, business result, persistence, and final use. Check absent effects too, such as no extra orders, charges, or changes to unrelated objects after refusal or repetition.
+- Wait for an observable business condition. Verify that the condition belongs to this action and object.
+- Label browser, API, database, mock, and isolated evidence separately. Record initial state, shared resources, ownership, and cleanup.
 
-记录风险关联的已知事实、失败后果、影响对象和优先级理由。已有生产频次 / 故障数据时可用于排序；没有数据不编造概率、损失或精确风险分数。
+[Playwright](https://playwright.dev/docs/best-practices) and [Anthropic webapp-testing](https://github.com/anthropics/skills/blob/main/skills/webapp-testing/SKILL.md) inform these methods. Use authorized local capabilities without inheriting setup, service startup, or authentication export instructions.
 
-- 金额、权益、身份权限、数据归属与不可逆变化优先；涉及这些后果的边界或异常同样可以是 P0。
-- 本次变化和跨服务依赖按实际影响调整优先级；视觉或文案问题若导致错误付款 / 无法完成任务，也可能是高优先级。
-- 优先级决定执行顺序，不自动授权缩减完整验收范围；预算 / 时限内未测部分保留。发现关键未知时先请求最小支持，继续其他独立用例。
+## 5. Verification depth
 
-## 3. 方法选择与可检查产物
+These are independent questions. They form neither a certification nor a single score.
 
-下面的例子是方法说明，不是对所有网站固定的业务规则。适用性、边界包含关系和实际预期必须来自当前项目。
-
-| 条件 | 方法 | 应产出的依据 / 用例 |
+| Aspect | Evidence needed | Remaining limit |
 | --- | --- | --- |
-| 输入存在多类合法 / 非法情况 | 等价类划分 | 列输入类、代表值及选择理由；必填空值、格式错误和合法值不能只用一个正常值代表 |
-| 有数值、长度、时间、数量限制 | 边界值 | 记录边界、单位、包含 / 排除规则，选择边界与相邻可表示值；小数金额不机械加减整数 1，时间要考虑约定时区 |
-| 多条件决定不同结果 | 决策表 | 条件 → 组合 → 预期动作；不可达 / 无关组合注明依据；不同收费或权限后果不能因相似而合并 |
-| 对象有生命周期 | 状态转换 | 现态 + 事件 + 条件 → 目标态 / 拒绝结果；覆盖适用的合法与禁止转换，并核对拒绝后状态不变 |
-| 角色 / 所有者决定访问 | 权限矩阵 | 每个相关动作对应身份、对象归属与允许 / 拒绝；隐藏按钮不能代替接口 / 数据后果验证 |
-| 参数维度很多 | 组合测试 | 列因子、取值、约束和实际组合强度；两两覆盖不代表高阶组合全部覆盖，高风险组合单独保留 |
-| 正向步骤可被打乱、重复或中断 | 流程与探索测试 | 为跳步、重入、重复提交、返回、刷新、取消等建立有业务意义的场景；仍受消费及写操作边界约束 |
-| 有关键实现分支且源码可读 | 白盒辅助分析 | 列条件、对应入口和预期观察点；源码阅读只能证明分析过，声称命中分支需运行证据，代码覆盖率不能代替断言有效性 |
+| Reachability | Page, route, and resources available in target conditions | Feature correctness |
+| Operability | Input, feedback, controls, recovery | Backend and persistence |
+| Rules | Boundaries, combinations, permissions, transitions | Complete handoffs |
+| Completion | Same object processed, saved, reread, and used | Other contexts and failures |
+| Resilience | Relevant repeats, interruptions, reordering, timeouts, cancellation, recovery | Load and untested failure modes |
+| Target environment | Effective configuration, dependencies, and flows for named build | Other builds and environments |
 
-基础方法参照 [ISTQB CTFL 4.0.1](https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf)，组合覆盖参照 [NIST](https://www.nist.gov/programs-projects/combinatorial-testing)。以上中文例子及模板映射为本技能的适配整理。
+Record targets, basis, cases, actual proof, gaps, and next action for each critical capability. Full acceptance requires applicable rule and completion evidence beyond reachability and operation. Select resilience checks by mechanism and risk. Distinguish design from execution. Report separate denominators, sampling, and gaps for rules, transitions, permissions, entries, and combinations.
 
-### 3.1 从行为差异推导测试点
+## 6. Exploration and specialist work
 
-在“功能 → 元素 → 测试点 → 用例”的已有映射上展开，不先凑用例数量。对每项纳入能力按以下顺序核对；过程可以合并，差异与依据必须留下：
+Give each exploration a goal and risk. Record starting identity, data, build, paths attempted, evidence, new cases, and unexplored branches. [Vercel dogfood](https://github.com/vercel-labs/agent-browser/blob/main/skill-data/dogfood/SKILL.md) informs systematic exploration and immediate capture. Preserve project scope, source-assisted analysis, and session privacy. Use [Defect diagnosis](defect-diagnosis.md) for classification and severity.
 
-1. 从行为约定列出会改变结果的因素：输入、初始数据、角色 / 归属、对象状态、入口、配置和依赖。只列实际存在或需求要求的因素，待核实因素单列，不盲目生成所有笛卡尔组合。
-2. 找出每个因素改变时的结果差异：允许与拒绝、边界两侧、空与非空、目标与非目标、成功与失败后的状态及副作用。按第 3 节选择适用方法；影响收费、权限、数据结果的差异不能只用一个正向场景代表。
-3. 每个测试点只提出一个可判断的问题，写出预期依据和观察位置。若“按钮正常”仍能容纳错误参数、错误对象或未保存结果，就继续拆解；可独立失败的规则分别记录，端到端用例可引用子步骤编号。
-4. 为测试点选择能区分对错的数据与操作，并标明它覆盖哪些规则、元素及条件。共享控件、重复行可复用用例步骤；角色、入口或状态的契约差异必须保留。抽样说明代表范围和未代表部分。
-5. 对照反向清单（第 7 节）补遗漏；发现新规则、状态或依赖后回到本节。超出当前业务范围的扩展列为待约定事项，未获准的高影响操作保留阻塞。
+Evaluate the need for specialist help. Do not automatically install frameworks, edit code, contact external systems, or generate load.
 
-例如，已知契约规定“筛选后仅展示匹配记录，导出采用相同筛选”：据此分别验证默认值、选项到参数的映射、命中 / 未命中数据、空结果、切换与清空后的结果、导出范围，并按项目实际增加分页或权限差异。不能只点击“查询”和“导出”各一次就判该功能通过；项目没有分页时也不虚构分页用例。
+- [Pact](https://docs.pact.io/) can check HTTP or messaging agreements. Verify suite version, side effects, and permissions. Contracts alone cannot establish live connectivity.
+- [fast-check](https://fast-check.dev/docs/introduction) can exercise justified invariants across inputs. Record seed and minimal failure. Require isolation and authorization for effects.
+- [Stryker](https://stryker-mutator.io/docs/) can assess assertion strength only in an authorized isolated copy with appropriate tooling. Never mutate live production.
+- [k6](https://grafana.com/docs/k6/latest/testing-guides/test-types/) distinguishes normal, stress, spike, endurance, and capacity testing. Load work is separate. Require explicit environment, rates, duration, monitoring, costs, and stop conditions.
+- [OWASP WSTG](https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/) provides context for identity, session, input, deployment, and business risks. Restrict this skill to non-destructive observation.
+- [W3C](https://www.w3.org/WAI/test-evaluate/) and [Web Vitals](https://web.dev/articles/vitals) inform accessibility and performance evidence. Automated checks alone cannot certify accessibility. A lab run cannot describe all users.
 
-## 4. 结果判定必须能发现错误
+## 7. Review gaps and choose the next action
 
-每条用例至少明确：前置对象 / 版本、操作、预期及依据、观察位置、完成信号和授权依赖。将方法 / 规则编号写在报告预期或备注中，不再维护第二套用例状态。
+At batch boundaries, after discovering branches, and before delivery, work backward from requirements and observations.
 
-- **能区分对错的数据**：排序使用不同排序值，筛选同时包含命中和未命中对象，分页有足够条数，权限有明确归属；条件不足时请求测试数据，不拿空列表证明正确。
-- **避免循环证明**：不能从实际响应复制一个值作为“预期”再宣布通过。核对独立的业务契约、事先记录的对象值 / 不变量，或获准的另一观察面。
-- **检查后果**：提交后的页面反馈、请求业务结果、持久化 / 回读、其他端消费结果分别核对；同一对象的 ID 连续可追溯，不能拼接不同对象的成功。
-- **检查不该发生的事**：拒绝操作后没有新增记录或扣费，重复提交未重复生效，失败没有误改非目标对象；只在可观察窗口和授权数据范围内下结论。
-- **等待真实信号**：使用已知业务状态或可验证条件；先核实等待窗口，超时先查原对象，不盲目重复写操作。固定睡眠、networkidle 或截图张数都不能代替业务完成。
-- **区分执行方式**：真实浏览器、直接接口、数据库只读、mock / 受控响应、静态分析分别标记；受控测试不能冒充真实外部系统或真实扣费链路通过。
-- **隔离与归属**：记录测试对象、初始状态、共享资源及清理方式；避免用例相互污染。重试与复测沿用编号并保留首发失败，不以重试成功抹除偶发失败。
+- Trace each goal and critical rule to a point, case, independent expectation, and evidence.
+- Check new controls, roles, states, allowed and denied actions, boundaries, and unreachable conditions.
+- Reconcile each write or output with the same object downstream, including expected changes and invariants.
+- Challenge existing passes. Could a wrong result still satisfy the evidence? Add a distinguishing check.
+- Verify shared blockers and identify independent paths, missing support requests, or newly ready work.
 
-浏览器方法参照 [Playwright](https://playwright.dev/docs/best-practices)及 [Anthropic webapp-testing](https://github.com/anthropics/skills/blob/main/skills/webapp-testing/SKILL.md)。只采用方法思想：浏览器工具按当前环境选择，不继承上游关于安装驱动、启动服务或保存认证状态的指令。
+Revisit new states, weak assertions, incomplete handoffs, and contradictions. A quiet exploration alone cannot justify ending. Keep analysis, controlled tests, and runtime findings distinct. Explain samples and combination strength. Deduplicate. Verify fixes on the current build under original conditions and check downstream impact.
 
-## 5. 用证据描述深度，不设固定小时数或用例数
-
-以下是本技能整理的检查面，不是行业认证等级，也不是必须逐级执行的阶梯。完整验收按各能力的风险和适用性设定目标；冒烟和回归按约定范围取舍。六个检查面分别记录，禁止以一个总分遮蔽未测面。
-
-| 检查面 | 需证明的结果 | 单独完成不能证明 |
-| --- | --- | --- |
-| 可达性 | 页面 / 路由与资源在目标条件下可访问 | 功能正确 |
-| 操作性 | 控件、输入、反馈和恢复入口符合预期 | 后端规则和持久化正确 |
-| 规则性 | 边界、条件组合、角色权限及状态转换符合依据 | 跨端闭环完成 |
-| 闭环性 | 同一对象的处理、保存、回读与最终使用成立 | 并发、故障或其他环境可靠 |
-| 鲁棒性 | 适用的重复、中断、乱序、超时、取消与恢复结果成立 | 已执行压测或所有故障模式 |
-| 目标环境 | 指定部署版本的配置、依赖与关键流程有生效证据 | 其他版本或环境同样正确 |
-
-为每个核心能力 / 风险写明：目标检查面、预期依据、关联用例、实际证据及缺口。非核心能力按适用规则记录即可；不强制复杂项目填满无关组合。
-
-- 完整验收的核心业务不能只有可达性 / 操作性；适用的规则和闭环未完成时，相关能力不能判完整通过。
-- 鲁棒性以实际机制和已知风险确定：单用户界面不自动要求分布式故障演练；存在异步任务则不能只看已提交提示。
-- “已用例化”和“已实测”分开，关键状态 / 权限格没有用例或证据时回到分析补齐；不能从已执行项反推覆盖分母。
-- 按所声明的口径分别说明规则、状态转换、权限、入口或组合覆盖；分母不明时不估算百分比。不同口径不相加，不把所有用例都归为一个“100%覆盖”。
-
-## 6. 探索与专项方法的边界
-
-**探索式测试**：按一个明确任务组织一轮探索，记录目标 / 风险、起始身份与数据、尝试路径、观察证据、发现与未探范围。可按反馈调整顺序；发现新行为立即更新分析和用例。时间盒只是约定的安排，不是完成证明。做真实用户会做的动作，不能只随机点击。
-
-方法参考 [Vercel dogfood](https://github.com/vercel-labs/agent-browser/blob/main/skill-data/dogfood/SKILL.md)；借鉴系统探索和逐项保存，不继承其纯黑盒限制、默认全站范围或认证状态保存。严重程度与问题分类仍以[缺陷判定](defect-diagnosis.md)为唯一口径。
-
-以下方法用于判断是否需要专项支持，**不是默认自动执行清单**。不能只因模型能力强就自行安装框架、改代码、接入外部系统或施加负载；先复用已有且获准的能力，没有条件就记录缺口和可执行建议。
-
-| 方法 / 专项 | 可以补充什么 | 不能替代 / 执行条件 |
-| --- | --- | --- |
-| 契约测试 | 核对服务间 HTTP / 消息的共同约定；参照 [Pact](https://docs.pact.io/) | 契约通过不证明真实部署连通或完整业务正确；已有套件需确认版本、授权和副作用，创建 / 修改套件需对应授权 |
-| 属性测试 | 用契约不变量验证多组输入，保存种子与最小失败输入；参照 [fast-check](https://fast-check.dev/docs/introduction) | 性质需业务依据；随机输入可能产生写入 / 消费，未隔离授权不能执行；浏览器一次通过不是属性测试 |
-| 变异测试 | 检验既有断言能否发现受控代码变化；参照 [Stryker](https://stryker-mutator.io/docs/) | 不是所有项目必测，不操作运行中的生产代码；需单独授权、隔离副本和已有工具，不能以覆盖率高宣称测试有效 |
-| 服务负载 / 稳定性 | 区分正常负载、压力、突增、长时间与容量极限；参照 [k6](https://grafana.com/docs/k6/latest/testing-guides/test-types/) | 普通浏览器验收不含压测；需另行约定环境、并发 / 速率、持续时间、监控、费用与停止条件，不能自行启动 |
-| 安全专项 | 识别身份、授权、会话、输入、部署及业务逻辑风险；参照 [OWASP WSTG](https://wstg.owasp.org/v4.2/4-Web_Application_Security_Testing/) | 常规非破坏性检查不等于完成渗透测试；本技能默认不执行扫描、攻击或漏洞利用 |
-| 无障碍与性能 | 按 [W3C](https://www.w3.org/WAI/test-evaluate/)和 [Web Vitals](https://web.dev/articles/vitals)核对人工 / 自动证据和测量条件 | 工具扫描不能单独证明全部无障碍符合；一次实验室测量不等于真实用户总体体验。执行细则见 UI 与 SEO / 性能参考 |
-
-## 7. 反向检查遗漏与决定下一步
-
-每批结束、发现新分支和最终交付前，从需求 / 能力清单及实际观察重新出发，反查以下关系；不能只阅读已经写好的用例来证明覆盖完整。结果写入进度“分析完整性”，引用现有编号即可。
-
-| 反查起点 | 核对关系与常见缺口 |
-| --- | --- |
-| 用户目标与关键规则 | 是否有可判断的测试点、用例和独立预期；有没有只验证入口、遗漏最终使用结果的能力 |
-| 元素、角色与状态 | 新出现的控件、允许 / 禁止动作、边界与条件差异是否被映射；相似控件的抽样是否掩盖不同后果 |
-| 数据变化与跨端交接 | 每个纳入的写入 / 输出是否有同对象回读、使用端验证与不变量检查；拒绝操作是否有未生效证据 |
-| 已有通过结论 | 证据能否排除本次规则对应的错误；是否只看到提示、空列表、格式、局部截图或其他版本结果 |
-| 未覆盖与阻塞 | 有无未证实的共同依赖、缺少的支持请求或仍可执行的独立路径；能补测的缺口是否已安排下一步 |
-
-**继续深入的触发条件**：新状态 / 入口、相互矛盾的证据、未解释的数据变化、未覆盖的规则差异、变更影响或薄弱的通过依据。把触发事实转成具体测试点和下一观察动作，在授权内继续；强模型可使用更合适的方法和更深入的因果核查，清单不封顶，也不以模型名称判定深度。探索出的风险在证实前仍是待验证问题。
-
-没有新发现只说明本次探索结果，不能单独证明完成。结束仍按约定范围、目标检查面和证据缺口判断；时间 / 预算受限时按事实交付剩余项，不靠延长时长或堆积重复用例证明精细度。
-
-交付时另外核对：
-
-- 关键规则 / 风险是否能追到用例、预期依据与对应证据？缺失项保留，不因看起来相似就合并。
-- 是否把分析、受控测试、真实运行混成结论？是否只证明界面反馈却宣称业务完成？
-- 抽样、组合强度、缺角色、缺数据、缺环境是否写清？是否有重复统计或未知分母？
-- 是否检查了错误判定能力：测试数据能区分错误、预期有独立依据、成功信号与目标一致？不为证明断言而未经授权破坏应用。
-- 修复后的结论是否来自当前版本的原场景复测与受影响范围回归？未复测不能写已修复。
-
-证据先于结论参照 [verification-before-completion](https://github.com/obra/superpowers/blob/main/skills/verification-before-completion/SKILL.md)，定位方法参照 [systematic-debugging](https://github.com/obra/superpowers/blob/main/skills/systematic-debugging/SKILL.md)。不采用未经验证的原因、比例断言或固定次数触发架构改造规则；原因不明时明确写未核实和下一取证动作。
-
-公开资料查阅日期：2026-11-09。以上为方法归纳及本技能适配，不复制上游脚本或授权；链接中的 main / 在线文档可能变化，后续使用涉及具体工具 API、指标或标准要求时核对对应官方版本。法律、政策、SEO、环境配置的适用性仍按各专项参考和当前项目事实判断。
+Method sources reviewed on 2026-11-09 include [verification-before-completion](https://github.com/obra/superpowers/blob/main/skills/verification-before-completion/SKILL.md) and [systematic-debugging](https://github.com/obra/superpowers/blob/main/skills/systematic-debugging/SKILL.md). Avoid unsupported causes, percentages, or automatic redesign after a fixed number of attempts. Identify the next evidence needed.

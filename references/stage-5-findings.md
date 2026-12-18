@@ -1,46 +1,32 @@
-# 阶段 5：缺陷确认、定位与复核
+# Stage 5. Confirm, diagnose, and recheck findings
 
-## 进入本阶段先读取
+Read all of [Defect diagnosis](defect-diagnosis.md) and the related cases, evidence, findings, and rechecks in report §§7 and 10. Enter from any stage. Follow existing recheck permissions.
 
-先读[缺陷判定与定位](defect-diagnosis.md)全文。已有本轮报告时读取关联用例、证据与缺陷 / 复核章节（本技能模板第 7 / 10 节）；报告或所需章节尚未建立时，按下方“早期发现的最小建档”处理，不能把文件不存在当作停止记录的理由。该阶段可从任何阶段触发；复核按既有约定，不额外假定授权。
+## Findings before formal case design
 
-已读且仍在当前上下文的内容可沿用；未读取、被截断或中断后已不可用的规则需要补读。读取失败记为条件缺口，不凭标题或记忆替代正文。
+Only create missing records. Preserve existing files and sections.
 
-## 早期发现的最小建档
+1. Capture first occurrence time, stage, environment, action, symptom, and evidence immediately. Mark unknown expectations, IDs, or causes Unverified.
+2. Use the agreed location and format. If using the [report template](../templates/test-report.md), read its introduction and §§0–2, 4, 7, and 10 with subsections. Create a run ID, In progress status, scope, environment, case table, findings, and rechecks. Mark incomplete analysis pending.
+3. Add a missing case for the actual check with prerequisites, action, expectation or gap, result, evidence, and finding ID. Record an observation if evidence is insufficient. Separate future reproduction or supplemental cases as Not run or Blocked.
+4. If needed, read the [progress template](../templates/test-progress.md) introduction and §§1 and 3. Save the event and checkpoint. Reread both files. Stages 2 and 3 must extend these records while preserving IDs and evidence.
+5. If the destination is missing or unwritable, request minimal help and provide a copyable first record clearly marked unsaved. Pause new spending and mutations. Reuse an agreed writable location.
 
-仅在报告、进度或所需章节缺失时执行；已有文件只补缺失部分，不覆盖或重新初始化。
+## Procedure
 
-1. 先记录首发时间、当前阶段 / 环境、实际操作、可见现象与已有证据；预期、对象 ID 或原因不明时写未核实，不等完成用例设计才留证。
-2. 使用阶段 0 已约定的位置和格式。沿用用户格式时映射必要字段；使用本技能模板时，读取[报告模板](../templates/test-report.md)开头及第 0–2、4、7、10 节（含子节），建立本轮编号、进行中状态、范围 / 环境、用例表、缺陷 / 观察及复核记录；尚未完成的分析注明待补，不预填通过。
-3. 没有对应检查用例时，在报告中补录本次实际检查的前置、操作、预期依据或缺口、结果和证据，按状态口径判定并关联发现编号。证据不足先记观察；尚未执行的后续复现 / 补测单独列为未执行或阻塞，不将它们与首发结果混为一条。
-4. 进度缺失时读取[进度模板](../templates/test-progress.md)开头及第 1、3 节，建立恢复点和首发事件日志；已有进度则追加事件并更新恢复点。回读确认报告和进度已保存，再继续下方判定。后续进入阶段 2 / 3 时在这些文件上补齐分析和用例，保留本次编号与证据。
-5. 位置未约定或不可写时，请求最小支持，并给出可复制的首发记录；注明尚未落盘，暂停新的消费与数据变更。已有明确写入位置无需重复确认，不虚构保存成功。
+Follow [Defect diagnosis](defect-diagnosis.md).
 
-## 本阶段步骤与门禁
+1. Preserve first evidence and shortest reproduction steps. Under §2.1 distinguish symptom, business outcome, and attribution. Labels and conventions alone cannot prove a rule. Document uncertain expectations and continue independent assertions.
+2. Ask what establishes the expectation, whether prerequisites hold, whether tool error is ruled out, and how users are affected. Classify as confirmed defect (BUG), observation (OBS), suggestion (SUG), or environment issue (ENV).
+   - For apparent nonresponse check role, destination, intended action, URL fragment, focus, visible region, overlay, or download. Use normal keyboard navigation if scrolling fails. Record tool limits. Repeated clicks cannot prove correct targeting.
+   - Separate old and new samples by build, ID, and outcome. One old record cannot establish broader impact or a data format cause.
+3. Rate actual impact as Critical, High, Medium, Low, or Informational.
+4. Trace console → request → response → data → environment → source. Identify the earliest observed discrepancy. Establish root cause and ownership separately.
+5. Cite evidence for verified facts, responsible layer and location (file and line where possible), specific fix direction, and verification. When unresolved, write “Diagnosis pending”, missing proof, and next check. For contradictions, state what each observation proves under its conditions and select a minimal distinguishing check. Preserve original failure criteria and material prerequisites in retests. State any user outcome still unverified.
+6. Check all IDs including closed entries. Use distinct IDs for distinct findings. Reuse the original for rechecks and append time, object, and evidence. Follow stage 0. If unspecified, after initial testing ask whether to recheck all, selected, or none. Repairs require separate permission.
 
-发现疑似问题时按[缺陷判定与定位](defect-diagnosis.md)：
+A linked confirmed violation makes the case Failed. Separate measurements from observation intervals and code correlations. Historical defects without retests remain untested.
 
-1. 先保存首发证据和最短复现步骤，再按定位细则第 2.1 节分别核实现象、业务结果和归因；结论范围不能超出证据。
-   状态名、按钮文案或常见惯例只提供线索。若项目依据尚未说明某条件下允许或禁止什么，先记录已观察到的行为和待确认的规则，继续能独立判定的断言。
-2. 用“四问”判定：预期依据？前置条件正确？排除工具误操作？用户影响？→ 归为确认缺陷（BUG）、待确认观察（OBS）、优化建议（SUG）或环境问题（ENV）。
-   - 控件看似无响应时，先查其实际角色、链接目标和预期动作，核对点击后的地址片段、焦点、可见区域、弹层或下载结果。滚动受限时可用正常键盘导航定位目标；仍无法观察就记录工具限制。重复点击不能证明点击的就是最终操作入口。
-   - 新旧对象表现不同时，分别记录版本、对象及结果。一个旧对象失败只能确认该样本的现象；扩大影响范围或认定数据格式是根因，需要额外样本或直接证据。
-3. 按实际影响定严重程度（严重 / 高 / 中 / 低 / 提示），不按问题类型定级。
-4. 分层定位：控制台 → 请求 → 响应 → 数据 → 环境 → 源码，记录最早可观察到的不一致点；不能据此直接认定根因或责任层。
-5. 写定位依据与修复方向：列出已证实事实及证据，已核实的责任层与位置（有源码时写“文件:行”），以及据此成立的修复建议和验证方法。原因未核实就写“待定位”、所缺证据及具体核查动作；不以“高度怀疑”或“假设”补齐结论。
-   - 两条证据看似矛盾时，先写清各自在什么条件下证明了什么。找出有事实依据的差异，选择能区分两种解释的最小检查。修复复核沿用原失败断言和影响结果的前置条件；只能验证中间环节时，写明用户目标中仍待验证的部分。
-   为不同问题分配独立编号，先查本轮记录中的已用编号（含已关闭项）。同一问题复核沿用原编号，记录时间、对象与新证据。
-6. 复核按阶段 0 约定执行；未约定时，初测结束后带缺陷清单询问“全部 / 指定 / 暂不复核”。复核不等于修复，修复需另行授权。
+## Next
 
-## 本阶段易遗漏项
-
-| 错误做法 | 正确做法 |
-| --- | --- |
-| 关联了确认缺陷的用例仍记“通过” | 记“失败” |
-| 用观察间隔推断耗时，用源码相关性认定根因 | 现象、测量、源码事实分开写；原因未核实就明确记录，不猜测 |
-| 历史缺陷本轮没出现就写“已修复” | 没复测就是“未复测” |
-| 只给“建议优化”这类空泛修复建议 | 写出责任层、位置、具体方向和验证方法 |
-
-## 下一步
-
-保存判定 / 复核结论并同步关联记录后，返回触发本阶段的原阶段与未完成步骤。来自阶段 0–3 的早期发现继续约定、环境、分析或用例设计，不直接跳到执行；来自阶段 4 的返回原用例。满足结束条件才进入[阶段 6](stage-6-delivery.md)。
+Save and synchronize linked records. Resume the originating stage and step, including early planning work. Return to the original case for stage 4. Enter [stage 6](stage-6-delivery.md) only when stop conditions hold.
